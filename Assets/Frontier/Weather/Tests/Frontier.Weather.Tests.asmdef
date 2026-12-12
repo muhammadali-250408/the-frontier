@@ -1,0 +1,27 @@
+{
+    "name": "Frontier.Weather.Tests",
+    "rootNamespace": "Frontier.Weather.Tests",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Frontier.Weather",
+        "Frontier.Core",
+        "Frontier.Contracts",
+        "Frontier.Fakes"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

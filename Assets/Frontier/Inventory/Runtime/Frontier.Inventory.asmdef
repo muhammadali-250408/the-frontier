@@ -1,0 +1,17 @@
+{
+    "name": "Frontier.Inventory",
+    "rootNamespace": "Frontier.Inventory",
+    "references": [
+        "Frontier.Core",
+        "Frontier.Contracts"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

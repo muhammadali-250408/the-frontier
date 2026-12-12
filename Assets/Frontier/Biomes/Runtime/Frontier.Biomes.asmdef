@@ -1,0 +1,17 @@
+{
+    "name": "Frontier.Biomes",
+    "rootNamespace": "Frontier.Biomes",
+    "references": [
+        "Frontier.Core",
+        "Frontier.Contracts"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

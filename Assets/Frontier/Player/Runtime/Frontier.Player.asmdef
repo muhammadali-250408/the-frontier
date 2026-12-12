@@ -1,0 +1,18 @@
+{
+    "name": "Frontier.Player",
+    "rootNamespace": "Frontier.Player",
+    "references": [
+        "Frontier.Core",
+        "Frontier.Contracts",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

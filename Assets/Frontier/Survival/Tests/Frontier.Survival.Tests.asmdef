@@ -1,0 +1,27 @@
+{
+    "name": "Frontier.Survival.Tests",
+    "rootNamespace": "Frontier.Survival.Tests",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Frontier.Survival",
+        "Frontier.Core",
+        "Frontier.Contracts",
+        "Frontier.Fakes"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
