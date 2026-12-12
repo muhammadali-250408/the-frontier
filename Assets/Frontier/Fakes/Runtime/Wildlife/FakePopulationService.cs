@@ -1,19 +1,27 @@
 using System;
 using System.Collections.Generic;
 using Frontier.Contracts;
+using Frontier.Core;
 using UnityEngine;
 
 namespace Frontier.Fakes
 {
     /// <summary>
     /// Dictionary-backed <see cref="IPopulationService"/>. No births, deaths or predator–prey dynamics: counts change
-    /// only through <see cref="AddCount"/>. <see cref="Changed"/> carries what the real service publishes as
-    /// <see cref="PopulationChanged"/>.
+    /// only through <see cref="AddCount"/>. Each change publishes <see cref="PopulationChanged"/> on the bus (if given)
+    /// and raises <see cref="Changed"/>.
     /// </summary>
     public sealed class FakePopulationService : IPopulationService
     {
         private readonly Dictionary<Vector2Int, Dictionary<string, int>> cells =
             new Dictionary<Vector2Int, Dictionary<string, int>>();
+
+        private readonly IEventBus events;
+
+        public FakePopulationService(IEventBus events = null)
+        {
+            this.events = events;
+        }
 
         public event Action<PopulationChanged> Changed;
 
@@ -34,7 +42,11 @@ namespace Frontier.Fakes
             int now = Mathf.Max(0, old + delta);
             if (now == 0) species.Remove(speciesId); else species[speciesId] = now;
             if (now != old)
-                Changed?.Invoke(new PopulationChanged { Cell = cell, SpeciesId = speciesId, OldCount = old, NewCount = now });
+            {
+                var e = new PopulationChanged { Cell = cell, SpeciesId = speciesId, OldCount = old, NewCount = now };
+                events?.Publish(e);
+                Changed?.Invoke(e);
+            }
             return now;
         }
 

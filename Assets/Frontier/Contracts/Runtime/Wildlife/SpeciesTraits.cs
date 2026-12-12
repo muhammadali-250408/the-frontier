@@ -51,8 +51,8 @@ namespace Frontier.Contracts
     }
 
     /// <summary>
-    /// The species tuning shared between the Hero agent and the lower LOD tiers. Wildlife's <c>SpeciesDefinition</c>
-    /// (id prefix <c>species</c>) holds one of these; that asset type lands once the <c>Definition</c> base is on main.
+    /// The species tuning shared between the Hero agent and the lower LOD tiers. <see cref="SpeciesDefinition"/>
+    /// holds one of these, so perception code and tests can use the struct without an asset.
     /// </summary>
     [Serializable]
     public struct SpeciesTraits
@@ -72,5 +72,34 @@ namespace Frontier.Contracts
         public bool IsPredator;
 
         public bool IsHerding => TypicalGroupSize > 1;
+
+        /// <summary>A herd of mid-sized grazers (elk, mule deer).</summary>
+        public static SpeciesTraits DefaultGrazer => new SpeciesTraits
+        {
+            Senses = SensesProfile.DefaultPrey,
+            NeedRates = AnimalNeedRates.DefaultGrazer,
+            TypicalGroupSize = 8,
+            HomeRangeMetres = 1500f,
+            FlightDistanceMetres = 80f,
+            IsPredator = false,
+        };
+
+        /// <summary>A solitary ambush predator (cougar).</summary>
+        public static SpeciesTraits DefaultSolitaryPredator => new SpeciesTraits
+        {
+            Senses = new SensesProfile
+            {
+                SightRangeMetres = 150f,
+                FieldOfViewDegrees = 200f,
+                MotionSensitivity01 = 0.5f,
+                HearingThresholdDb = 5f,
+                ScentSensitivity01 = 0.6f,
+            },
+            NeedRates = new AnimalNeedRates { HungerPerHour = 1f / 48f, ThirstPerHour = 1f / 24f, FatiguePerHour = 1f / 14f, FearDecayPerHour = 3f },
+            TypicalGroupSize = 1,
+            HomeRangeMetres = 5000f,
+            FlightDistanceMetres = 30f,
+            IsPredator = true,
+        };
     }
 }

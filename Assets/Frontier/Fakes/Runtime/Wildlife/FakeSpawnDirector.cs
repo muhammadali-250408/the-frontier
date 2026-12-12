@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Frontier.Contracts;
+using Frontier.Core;
 using UnityEngine;
 
 namespace Frontier.Fakes
@@ -20,16 +21,32 @@ namespace Frontier.Fakes
         private readonly FakePerceivableRegistry perceivables;
         private int nextAgentId = FirstAgentId;
 
-        public FakeSpawnDirector(FakeAnimalRegistry agents, FakeHerdService herds, FakePerceivableRegistry perceivables = null)
+        private readonly IEventBus events;
+
+        public FakeSpawnDirector(FakeAnimalRegistry agents, FakeHerdService herds, FakePerceivableRegistry perceivables = null,
+            IEventBus events = null)
         {
             this.agents = agents;
             this.herds = herds;
             this.perceivables = perceivables;
+            this.events = events;
         }
 
         public float SpacingMetres { get; set; } = 3f;
 
         public void AddSpecies(string speciesId, SpeciesTraits traits) => species[speciesId] = traits;
+
+        public void AddSpecies(SpeciesDefinition definition) => species[definition.Id] = definition.Traits;
+
+        public bool HasSpecies(string speciesId) => speciesId != null && species.ContainsKey(speciesId);
+
+        /// <summary>Species ids known to this director, sorted.</summary>
+        public List<string> SpeciesIds()
+        {
+            var ids = new List<string>(species.Keys);
+            ids.Sort(System.StringComparer.Ordinal);
+            return ids;
+        }
 
         public int Spawn(string speciesId, Vector3 position, int count)
         {
@@ -42,6 +59,7 @@ namespace Frontier.Fakes
                 var agent = new FakeAnimalAgent(nextAgentId++, speciesId, PlacementFor(position, i, count))
                 {
                     Kind = traits.IsPredator ? PerceivableKind.Predator : PerceivableKind.Prey,
+                    Events = events,
                 };
                 agents.Add(agent);
                 perceivables?.Register(agent);

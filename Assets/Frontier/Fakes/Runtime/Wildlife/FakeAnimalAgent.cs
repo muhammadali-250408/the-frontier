@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Frontier.Contracts;
+using Frontier.Core;
 using UnityEngine;
 
 namespace Frontier.Fakes
@@ -8,7 +9,9 @@ namespace Frontier.Fakes
     /// <see cref="IAnimalAgent"/> and <see cref="IPerceivable"/> with public setters. <see cref="Perceive"/> records
     /// the stimulus, raises <see cref="Awareness01"/> and fear to at least the stimulus strength, and switches to
     /// <see cref="AnimalBehaviour.Alert"/> (strength ≥ <see cref="AlertThreshold01"/>) or
-    /// <see cref="AnimalBehaviour.Flee"/> (strength ≥ <see cref="FleeThreshold01"/>). No other behaviour.
+    /// <see cref="AnimalBehaviour.Flee"/> (strength ≥ <see cref="FleeThreshold01"/>), publishing <see cref="AnimalSpooked"/>
+    /// on <see cref="Events"/> when the behaviour changes. <see cref="Kill"/> publishes <see cref="AnimalKilled"/>.
+    /// No other behaviour.
     /// </summary>
     public sealed class FakeAnimalAgent : IAnimalAgent, IPerceivable
     {
@@ -34,6 +37,9 @@ namespace Frontier.Fakes
         public bool IsAlive { get; private set; }
         public float Awareness01 { get; set; }
 
+        /// <summary>Bus to publish on; null publishes nothing.</summary>
+        public IEventBus Events { get; set; }
+
         public float AlertThreshold01 { get; set; } = 0.2f;
         public float FleeThreshold01 { get; set; } = 0.6f;
 
@@ -51,15 +57,25 @@ namespace Frontier.Fakes
             perceived.Add(stimulus);
             Awareness01 = Mathf.Max(Awareness01, stimulus.Strength01);
             needs.Fear01 = Mathf.Max(needs.Fear01, stimulus.Strength01);
+            var before = Behaviour;
             if (stimulus.Strength01 >= FleeThreshold01) Behaviour = AnimalBehaviour.Flee;
             else if (stimulus.Strength01 >= AlertThreshold01 && Behaviour != AnimalBehaviour.Flee) Behaviour = AnimalBehaviour.Alert;
+            if (Behaviour != before)
+                Events?.Publish(new AnimalSpooked
+                {
+                    AgentId = AgentId, SpeciesId = SpeciesId, Position = Position,
+                    Cause = stimulus.Kind, SourceId = stimulus.SourceId, NewBehaviour = Behaviour,
+                });
         }
 
-        public void Kill()
+        /// <param name="killerId">Killer's perceivable id, 0 for natural causes.</param>
+        public void Kill(int killerId = 0)
         {
+            if (!IsAlive) return;
             IsAlive = false;
             Behaviour = AnimalBehaviour.Dead;
             Awareness01 = 0f;
+            Events?.Publish(new AnimalKilled { AgentId = AgentId, SpeciesId = SpeciesId, Position = Position, KillerId = killerId });
         }
     }
 }

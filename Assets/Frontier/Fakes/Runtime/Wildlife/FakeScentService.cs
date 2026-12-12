@@ -5,7 +5,8 @@ using UnityEngine;
 namespace Frontier.Fakes
 {
     /// <summary>
-    /// <see cref="IScentService"/> with a settable wind and a simple elongated plume on the XZ plane:
+    /// <see cref="IScentService"/> with wind from <see cref="IWeatherService.Current"/> (or a test override) and a
+    /// simple elongated plume on the XZ plane:
     /// <list type="bullet">
     /// <item>No wind: scent fades linearly to 0 at <see cref="CalmRangeMetres"/> × source strength.</item>
     /// <item>Downwind: reach grows by <see cref="DownwindMetresPerMetrePerSecond"/> for each m/s of wind, inside a
@@ -19,8 +20,27 @@ namespace Frontier.Fakes
         private readonly Dictionary<int, ScentSample> sources = new Dictionary<int, ScentSample>();
         private readonly List<int> order = new List<int>(); // stable iteration for deterministic ties
 
-        /// <summary>Wind in world space, metres per second, blowing toward its direction. Y is ignored.</summary>
-        public Vector3 WindMetresPerSecond { get; set; }
+        private readonly IWeatherService weather;
+
+        public FakeScentService(IWeatherService weather = null)
+        {
+            this.weather = weather;
+        }
+
+        /// <summary>When set, used instead of the weather service's wind. Tests set this; null follows the weather.</summary>
+        public Vector3? WindOverrideMetresPerSecond { get; set; }
+
+        /// <summary>Wind in world space, metres per second, blowing toward its direction. Y is ignored.
+        /// Setting it sets <see cref="WindOverrideMetresPerSecond"/>.</summary>
+        public Vector3 WindMetresPerSecond
+        {
+            get
+            {
+                if (WindOverrideMetresPerSecond.HasValue) return WindOverrideMetresPerSecond.Value;
+                return weather != null ? weather.Current.WindMetresPerSecond : Vector3.zero;
+            }
+            set => WindOverrideMetresPerSecond = value;
+        }
 
         public float CalmRangeMetres { get; set; } = 40f;
         public float DownwindMetresPerMetrePerSecond { get; set; } = 40f;

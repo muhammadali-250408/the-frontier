@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Frontier.Contracts;
+using Frontier.Core;
 using UnityEngine;
 
 namespace Frontier.Fakes
@@ -8,19 +9,21 @@ namespace Frontier.Fakes
     /// <summary>
     /// <see cref="IHerdService"/> whose herds are built by tests or <see cref="FakeSpawnDirector"/>. Centroids come
     /// from the agent registry when one is given, otherwise stay where they were set. When the leader is removed the
-    /// earliest-added remaining member becomes leader; <see cref="LeaderChanged"/> fires with the same data the real
-    /// service will publish as <see cref="HerdLeaderChanged"/>.
+    /// earliest-added remaining member becomes leader and <see cref="HerdLeaderChanged"/> is published on the bus
+    /// (if given) and raised on <see cref="LeaderChanged"/>.
     /// </summary>
     public sealed class FakeHerdService : IHerdService
     {
         private readonly Dictionary<int, FakeHerd> herds = new Dictionary<int, FakeHerd>();
         private readonly List<int> order = new List<int>();
         private readonly IAnimalRegistry agents;
+        private readonly IEventBus events;
         private int nextId = 1;
 
-        public FakeHerdService(IAnimalRegistry agents = null)
+        public FakeHerdService(IAnimalRegistry agents = null, IEventBus events = null)
         {
             this.agents = agents;
+            this.events = events;
         }
 
         public event Action<HerdLeaderChanged> LeaderChanged;
@@ -45,7 +48,9 @@ namespace Frontier.Fakes
             {
                 int newLeader = herd.Members.Count > 0 ? herd.Members[0] : 0;
                 herd.LeaderAgentId = newLeader;
-                LeaderChanged?.Invoke(new HerdLeaderChanged { HerdId = herdId, OldLeaderAgentId = agentId, NewLeaderAgentId = newLeader });
+                var e = new HerdLeaderChanged { HerdId = herdId, OldLeaderAgentId = agentId, NewLeaderAgentId = newLeader };
+                events?.Publish(e);
+                LeaderChanged?.Invoke(e);
             }
             if (herd.Members.Count == 0)
             {
