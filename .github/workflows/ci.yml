@@ -1,0 +1,249 @@
+# The Frontier CI. Rules and how to read results: docs/ci.md
+#
+# Every PR to main:        repo checks (asmdef boundaries, .meta files, ownership report) + EditMode tests
+# Push to main / nightly:  the above + PlayMode tests + Windows 64-bit build
+# PR labelled run-playmode / run-build: also runs PlayMode tests / the Windows build on that PR
+#
+# Unity jobs need licence secrets (see docs/ci.md#unity-licence). Until they are set,
+# the Unity jobs are skipped with a warning and the workflow stays green.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, ready_for_review]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 7 * * *" # nightly, 07:00 UTC
+  workflow_dispatch:
+    inputs:
+      playmode:
+        description: Run PlayMode tests
+        type: boolean
+        default: true
+      build:
+        description: Make a Windows build
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  checks: write        # test results as a check run
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Fast checks, no Unity. Runs in about a minute.
+  # ---------------------------------------------------------------------------
+  checks:
+    name: Repo checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      has_license: ${{ steps.licence.outputs.has_license }}
+      run_playmode: ${{ steps.plan.outputs.run_playmode }}
+      run_build: ${{ steps.plan.outputs.run_build }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # ownership report diffs against the PR base
+          lfs: false
+
+      - name: CI tool self-tests
+        run: python3 -m unittest discover -s tools/ci/tests 2>&1 | tail -n 5
+
+      - name: Assembly boundaries (asmdef check)
+        run: python3 tools/ci/check_asmdefs.py --report asmdef-report.json
+
+      - name: Meta files and GUIDs
+        run: python3 tools/gen_metas.py --check
+
+      - name: Ownership report
+        if: github.event_name == 'pull_request'
+        run: |
+          pip install --quiet pyyaml
+          python3 tools/ci/check_ownership.py --base "origin/${{ github.base_ref }}" --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Detect Unity licence secrets
+        id: licence
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ] && { [ -n "$UNITY_LICENSE" ] || [ -n "$UNITY_SERIAL" ]; }; then
+            echo "has_license=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_license=false" >> "$GITHUB_OUTPUT"
+            msg="Unity licence secrets are not set (or this is a fork PR), so Unity tests and builds were skipped. Setup: docs/ci.md#unity-licence"
+            echo "::warning title=Unity jobs skipped::$msg"
+            echo "### Unity jobs skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Decide which Unity jobs run
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          IN_PLAYMODE: ${{ inputs.playmode }}
+          IN_BUILD: ${{ inputs.build }}
+        run: |
+          playmode=false; build=false
+          case "$EVENT" in
+            push|schedule) playmode=true; build=true ;;
+            workflow_dispatch) playmode="$IN_PLAYMODE"; build="$IN_BUILD" ;;
+            pull_request)
+              echo "$LABELS" | grep -q '"run-playmode"' && playmode=true
+              echo "$LABELS" | grep -q '"run-build"' && build=true ;;
+          esac
+          echo "run_playmode=$playmode" >> "$GITHUB_OUTPUT"
+          echo "run_build=$build" >> "$GITHUB_OUTPUT"
+
+      - name: Upload asmdef report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: asmdef-report
+          path: asmdef-report.json
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # Unity tests (GameCI). EditMode always; PlayMode on main / nightly / label.
+  # ---------------------------------------------------------------------------
+  unity-tests:
+    name: Unity ${{ matrix.testMode }} tests
+    needs: checks
+    if: needs.checks.outputs.has_license == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        testMode: [EditMode, PlayMode]
+    steps:
+      - name: Skip PlayMode unless requested
+        id: gate
+        run: |
+          if [ "${{ matrix.testMode }}" = "PlayMode" ] && [ "${{ needs.checks.outputs.run_playmode }}" != "true" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "PlayMode tests run on main, nightly, or PRs labelled run-playmode." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          lfs: false
+
+      - name: Restore Git LFS objects (cached)
+        if: steps.gate.outputs.skip != 'true'
+        uses: ./.github/actions/lfs-pull
+
+      - name: Cache Unity Library
+        if: steps.gate.outputs.skip != 'true'
+        uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-${{ matrix.testMode }}-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/manifest.json', 'Packages/packages-lock.json') }}-${{ hashFiles('Assets/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-${{ matrix.testMode }}-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/manifest.json', 'Packages/packages-lock.json') }}-
+            Library-${{ matrix.testMode }}-
+
+      - name: Run ${{ matrix.testMode }} tests
+        if: steps.gate.outputs.skip != 'true'
+        id: tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: auto # reads ProjectSettings/ProjectVersion.txt
+          testMode: ${{ matrix.testMode }}
+          artifactsPath: test-results-${{ matrix.testMode }}
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: ${{ matrix.testMode }} test results
+          coverageOptions: "generateAdditionalMetrics;generateHtmlReport;assemblyFilters:+Frontier.*,-Frontier.*.Tests*"
+
+      - name: Summarise results
+        if: always() && steps.gate.outputs.skip != 'true'
+        run: python3 tools/ci/summarize_tests.py "test-results-${{ matrix.testMode }}" --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test results and logs
+        if: always() && steps.gate.outputs.skip != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ matrix.testMode }}
+          path: |
+            ${{ steps.tests.outputs.artifactsPath }}
+            ${{ steps.tests.outputs.coveragePath }}
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # Windows 64-bit player build (Mono, built on Linux). main / nightly / label.
+  # ---------------------------------------------------------------------------
+  build-windows:
+    name: Windows build
+    needs: [checks, unity-tests]
+    if: needs.checks.outputs.has_license == 'true' && needs.checks.outputs.run_build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Free disk space (Unity images are large)
+        uses: jlumbroso/free-disk-space@v2
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+
+      - name: Restore Git LFS objects (cached)
+        uses: ./.github/actions/lfs-pull
+
+      - name: Cache Unity Library
+        uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-StandaloneWindows64-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/manifest.json', 'Packages/packages-lock.json') }}-${{ hashFiles('Assets/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-StandaloneWindows64-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/manifest.json', 'Packages/packages-lock.json') }}-
+            Library-StandaloneWindows64-
+
+      - name: Build
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: auto
+          targetPlatform: StandaloneWindows64
+          buildName: TheFrontier
+          versioning: None
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: TheFrontier-Windows64-${{ github.sha }}
+          path: build/StandaloneWindows64
+          retention-days: 7
