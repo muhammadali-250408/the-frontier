@@ -55,7 +55,7 @@ Inside a module that several sub-workstreams share (for example Weather: 5.1 sky
 | Path | What lives there | Workstreams |
 |---|---|---|
 | `Assets/Frontier/Core/` | Service registry, event bus, game clock, tick scheduler, save registry, debug console, feature flags | 1.2, 1.5 |
-| `Assets/Frontier/Contracts/` | Every cross-module interface, struct, enum and event; definition base types under `Data/` | 1.2 (all changes reviewed by integrator) |
+| `Assets/Frontier/Contracts/` | Every cross-module interface, struct, enum and event, one folder per domain under `Runtime/<Domain>/` (Weather, World, Water, Survival, Items, Combat, Wildlife, Audio, Save, Player); definition base types under `Runtime/Data/`; overview in `CONTRACTS.md` | 1.2 (all changes reviewed by integrator) |
 | `Assets/Frontier/Fakes/` | Fake implementations of every service | 1.2 |
 | `Assets/Frontier/Game/` | Bootstrap scene, composition root, integration scene | 1.1, 1.2 (Phase 0: controller thread owns `Runtime/` and `Scenes/`) |
 | `Assets/Frontier/Player/` | Player controller, first-person camera, input actions, interaction | 1.3, 1.4 |
@@ -102,7 +102,10 @@ Systems register with `ITickScheduler` instead of using their own `Update` where
 
 ### Shared Core services
 
-`IGameClock` (one clock for everyone), `ITickScheduler`, `ISaveRegistry` + `ISaveable` (each module saves its own state under its own key), `IDebugCommands` (every module registers console commands such as `weather.set storm`, `time.set 18:00`, `spawn elk 3`), `FeatureFlags`.
+`GameKernel` (Core) creates the clock, tick scheduler, debug commands and save registry. Fakes register through `IFakeInstaller` and `FakeContext.Offer<T>()`.
+
+
+`IGameClock` (one clock for everyone; with `Season`, `DayStarted`, `HourPassed`, `TimeSkipped` it lives in `Frontier.Core`, `Core/Runtime/Time`), `ITickScheduler`, `ISaveRegistry` + `ISaveable` (each module saves its own state under its own key), `IDebugCommands` (every module registers console commands such as `weather.set storm`, `time.set 18:00`, `spawn elk 3`), `FeatureFlags`.
 
 ## 5. Glossary and units
 
@@ -110,12 +113,15 @@ One name and one unit per concept. Add new shared concepts here in the same PR t
 
 | Concept | Name in code | Unit / range | Defined in |
 |---|---|---|---|
-| In-game date and time | `IGameClock.Now` | `System.DateTime` | Core |
+| In-game date and time | `IGameClock.Now` | `System.DateTime` | Core (`Core/Runtime/Time`) |
 | Time of day | `DayFraction01` | 0 = midnight, 0.5 = noon | Core |
 | Time scale | `TimeScale` | game minutes per real second | Core |
 | Season | `Season` | enum | Core |
 | Air temperature | `AirTemperatureC` | °C | Weather |
 | Body temperature | `StatId.BodyTemperatureC` | °C | Survival |
+| Weather headline | `WeatherState.Kind` | enum | Weather |
+| Snow depth | `SnowDepthMetres` | m | Weather |
+| Lightning | `LightningPerMinute` | strikes per real minute | Weather |
 | Humidity, cloud cover, precipitation, visibility, wetness | `Humidity01`, `CloudCover01`, `Precipitation01`, `Visibility01`, `SurfaceWetness01` | 0–1 | Weather |
 | Wind | `WindMetresPerSecond` | world-space vector, m/s, direction air moves towards | Weather |
 | Terrain height | `IWorldQuery.HeightAt` | metres, world Y | Terrain |

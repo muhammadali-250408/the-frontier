@@ -14,6 +14,12 @@ Entry format:
 
 ---
 
+## 2026-12-12 (evening): Phase 0 PRs open
+
+- **Open, not merged:** integrator PR #1 (Core kernel, event bus and service registry from 0.C, clock in `Core/Runtime/Time`, weather contracts from 0.F); docs PR #3. Merges wait on the product owner's OK.
+- **Decisions:** `IGameClock`, `Season` and the clock events live in Frontier.Core, not Contracts. `GameKernel` creates clock, ticks, debug commands and save registry. Fakes register via `IFakeInstaller` / `FakeContext.Offer<T>()`. Contracts are split by domain folder; ownership globs in `ownership.yml` `phase0:`.
+- **Broke:** six Phase 0 threads stopped on a usage limit at ~18:37 UTC. 0.C and 0.F were folded into 0.A; → 0.D, 0.K, 0.M, 0.N need restarting.
+
 ## 2026-12-12: Phase 0 started
 
 - **Decisions:** Unity 6.3 LTS, editor 6000.3.28f1 ([ADR-0001](adr/0001-unity-version.md)); URP because the development laptop has no dedicated GPU ([ADR-0002](adr/0002-render-pipeline-urp.md)); layering, communication and units ADRs 0003–0005 and repo workflow ADR-0007 accepted. Setting year still open, building against c. 1851 ([ADR-0006](adr/0006-setting-year.md)).

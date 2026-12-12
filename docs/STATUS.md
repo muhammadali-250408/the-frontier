@@ -8,7 +8,7 @@
 
 | Phase | Sub-workstreams | Todo | In progress | Blocked | Review | Done |
 |---|---|---|---|---|---|---|
-| 0 Foundation | 15 Phase 0 threads | 0 | 8 | 6 | 1 | 0 |
+| 0 Foundation | 15 Phase 0 threads | 0 | 7 | 4 | 4 | 0 |
 | 1 | 10 | 10 | 0 | 0 | 0 | 0 |
 | 2 | 12 | 12 | 0 | 0 | 0 | 0 |
 | 3 | 12 | 12 | 0 | 0 | 0 | 0 |
@@ -16,24 +16,24 @@
 
 ## Phase 0 threads
 
-Phase 0 is split across parallel threads; the integrator (0.A) merges them, and 0.E keeps this board current. Contracts threads (0.F–0.N) own their area's files under `Assets/Frontier/Contracts/` and `Assets/Frontier/Fakes/` by agreement with the integrator, and update the matching page in `docs/contracts/`. Exit gate: CI green; every Phase 1–3 contract compiles with a fake; `Bootstrap` runs with all fakes; ADRs written; product owner can clone and open the project.
+Phase 0 is split across parallel threads; the integrator (0.A) merges them, and 0.E keeps this board current. Contracts threads (0.G–0.N) own `Contracts/Runtime/<Domain>/`, `Contracts/Tests/<Domain>/`, `Fakes/Runtime/<Domain>/` and `Fakes/Tests/<Domain>/` for their domain, and update the matching page in `docs/contracts/`. No PR merges until the product owner OKs it. Exit gate: CI green; every Phase 1–3 contract compiles with a fake; `Bootstrap` runs with all fakes; ADRs written; product owner can clone and open the project.
 
 | ID | Part | Thread | Owns | State | Blocked by | PR | Notes | Updated |
 |---|---|---|---|---|---|---|---|---|
-| 0.A | Project skeleton, contracts and stubs; lead integrator | Build Phase 0 project foundation | integrator: Core (except Events/, Services/), Contracts (except Data/), Fakes, tools/gen_metas.py, tools/setup/ | in progress |  |  | Skeleton merged to main (4b39e57). Unity 6000.3.28f1, URP 17.3. | 2026-12-12 |
+| 0.A | Project skeleton, contracts and stubs; lead integrator | Build Phase 0 project foundation | Core/**, Contracts/Runtime/Data/, Contracts/Runtime/Weather/, Fakes/Runtime/Installers/, rest of Contracts/ and Fakes/, tools/gen_metas.py, tools/setup/ | review |  | PR #1 | Skeleton on main (4b39e57). PR #1 adds Core kernel, event bus, services, time/clock in Core, weather contracts. Merges wait on product owner OK. | 2026-12-12 |
 | 0.B | CI and Unity tests | Set up CI and Unity tests | .github/, tools/ci/, docs/ci.md | in progress |  |  | Asmdef check and report-only ownership check; GameCI EditMode on PRs. | 2026-12-12 |
-| 0.C | Event bus, service registry and data conventions | Build event bus and data conventions | Core/Runtime/Events/, Core/Runtime/Services/, Contracts/Runtime/Data/ | blocked | restart needed |  | Stopped early (usage limit, 18:37); needs restarting. | 2026-12-12 |
-| 0.D | First-person controller and bootable test scene | Build first-person controller and test scene | Player/, Game/Runtime/, Game/Scenes/ | blocked | restart needed |  | Stopped early (usage limit, 18:37); needs restarting. Seeds 1.3. | 2026-12-12 |
+| 0.C | Event bus, service registry and data conventions | Build event bus and data conventions | (folded into 0.A) | review |  | PR #1 | Done: event bus and service registry folded into the integrator's PR #1. | 2026-12-12 |
+| 0.D | First-person controller and bootable test scene | Build first-person controller and test scene | Player/, Game/Runtime/, Game/Scenes/, Contracts/ and Fakes/ Runtime+Tests/Player/ | blocked | restart needed |  | Stopped early (usage limit, 18:37); needs restarting. Seeds 1.3. | 2026-12-12 |
 | 0.E | Shared docs, ADRs, status board, agent rules | Write shared docs and status board | docs/, CLAUDE.md, AGENTS.md | review |  | [#3](https://github.com/muhammadali-250408/the-frontier/pull/3) | Docs PR open; contract pages reconcile with each contracts PR. | 2026-12-12 |
-| 0.F | Time and weather contracts | Define time and weather contracts | Contracts for IGameClock, ISkyService, IWeatherService, WeatherState | blocked | restart needed |  | Stopped early (usage limit, 18:37); needs restarting. | 2026-12-12 |
-| 0.G | Terrain and world streaming contracts | Define terrain and world streaming contracts | Contracts for IWorldQuery, CellCoord, ICellContentProvider | in progress |  |  |  | 2026-12-12 |
-| 0.H | Water and river contracts | Define water and river contracts | Contracts for IWaterQuery, WaterSample | in progress |  |  |  | 2026-12-12 |
-| 0.I | Survival stats contracts | Define survival stats contracts | Contracts for ISurvivalStats, StatId, IHeatSource, IConditionService | in progress |  |  |  | 2026-12-12 |
-| 0.J | Items, inventory and crafting contracts | Define items, inventory and crafting contracts | Contracts for IInventory, ICraftingService, IEquipment | in progress |  |  |  | 2026-12-12 |
-| 0.K | Damage and health contracts | Define damage and health contracts | Contracts for DamageInfo, IDamageable, WeaponDefinition | blocked | restart needed |  | Stopped early (usage limit, 18:38); needs restarting. | 2026-12-12 |
-| 0.L | Wildlife and AI contracts | Define wildlife and AI contracts | Contracts for IAnimalAgent, SpeciesDefinition, INoiseService, IScentService | in progress |  |  |  | 2026-12-12 |
-| 0.M | Audio contracts | Define audio contracts | Contracts for IAudioService, AudioEventDefinition | blocked | restart needed |  | Stopped early (usage limit, 18:38); needs restarting. | 2026-12-12 |
-| 0.N | Save and load contracts | Define save and load contracts | Contracts for ISaveService, ISaveable | blocked | restart needed |  | Stopped early (usage limit, 18:38); needs restarting. | 2026-12-12 |
+| 0.F | Time and weather contracts | Define time and weather contracts | (folded into 0.A) | review |  | PR #1 | Done by the integrator in PR #1 (clock in Core/Runtime/Time, WeatherState and ISkyService in Contracts/Runtime/Weather). | 2026-12-12 |
+| 0.G | Terrain and world streaming contracts | Define terrain and world streaming contracts | Contracts/ and Fakes/ Runtime+Tests/World/ | in progress |  |  |  | 2026-12-12 |
+| 0.H | Water and river contracts | Define water and river contracts | Contracts/ and Fakes/ Runtime+Tests/Water/ | in progress |  |  |  | 2026-12-12 |
+| 0.I | Survival stats contracts | Define survival stats contracts | Contracts/ and Fakes/ Runtime+Tests/Survival/ | in progress |  |  |  | 2026-12-12 |
+| 0.J | Items, inventory and crafting contracts | Define items, inventory and crafting contracts | Contracts/ and Fakes/ Runtime+Tests/Items/ | in progress |  |  |  | 2026-12-12 |
+| 0.K | Damage and health contracts | Define damage and health contracts | Contracts/ and Fakes/ Runtime+Tests/Combat/ | blocked | restart needed |  | Stopped early (usage limit, 18:38); needs restarting. | 2026-12-12 |
+| 0.L | Wildlife and AI contracts | Define wildlife and AI contracts | Contracts/ and Fakes/ Runtime+Tests/Wildlife/ | in progress |  |  |  | 2026-12-12 |
+| 0.M | Audio contracts | Define audio contracts | Contracts/ and Fakes/ Runtime+Tests/Audio/ | blocked | restart needed |  | Stopped early (usage limit, 18:38); needs restarting. | 2026-12-12 |
+| 0.N | Save and load contracts | Define save and load contracts | Contracts/ and Fakes/ Runtime+Tests/Save/ | blocked | restart needed |  | Stopped early (usage limit, 18:38); needs restarting. | 2026-12-12 |
 | 0.O | URP settings for a laptop without a dedicated GPU | Tune URP settings for low-end laptop | URP assets and quality tiers (ProjectSettings/, Settings/) | in progress |  |  |  | 2026-12-12 |
 
 Product owner tasks for the Phase 0 gate (not tracked as threads): install Unity Hub and 6000.3.28f1; activate a Unity licence for CI secrets (GameCI); clone and open the project; decide the setting year ([ADR-0006](adr/0006-setting-year.md)).

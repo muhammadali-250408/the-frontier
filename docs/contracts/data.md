@@ -2,8 +2,8 @@
 
 - **Last updated:** 2026-12-12
 - **Status:** Draft (Phase 0). Shapes follow the Phase 0 plan; the C# in `Assets/Frontier/Contracts/` is the source of truth. Owner: reconcile this page with the code when you start.
-- **Provider workstreams:** 1.2 (Phase 0 thread 0.C)
-- **Assembly:** Frontier.Contracts (Data/)
+- **Provider workstreams:** 1.2 (integrator)
+- **Assembly:** Frontier.Contracts (Runtime/Data/)
 
 ## Provides
 

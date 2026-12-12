@@ -16,7 +16,7 @@ public interface IEventBus {
 }
 // Service registry: static facade Services.Get<T>() / TryGet<T>(out T) / Register<T>(T) / Replace<T>(T)
 
-// Time and ticking
+// Time and ticking — live in Frontier.Core (Core/Runtime/Time), not Contracts
 public interface IGameClock {
     DateTime Now { get; }              // in-game date/time, e.g. 1851-09-14 06:30
     float TimeScale { get; set; }      // game minutes per real second
@@ -41,9 +41,11 @@ public interface IDebugCommands { /* register "weather.set storm", "time.set 18:
 // FeatureFlags : ScriptableObject — unfinished features merge switched off
 ```
 
+`GameKernel` (Core) creates the clock, tick scheduler, debug commands and save registry. Fakes register through `IFakeInstaller` and `FakeContext.Offer<T>()` (`Fakes/Runtime/Installers/`).
+
 ## Events
 
-Published: `DayStarted`, `HourPassed`, `TimeSkipped` (clock). Consumed: none.
+Published: `DayStarted`, `HourPassed`, `TimeSkipped` (clock; defined in Frontier.Core with `Season`). Consumed: none.
 
 ## Units, rates and threading
 

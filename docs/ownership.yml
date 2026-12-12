@@ -6,13 +6,21 @@
 
 version: 1
 
-# Phase 0 split (until Phase 0 exits; these entries win over the workstream entries below)
+# Phase 0 split (until Phase 0 exits; these entries win over the workstream entries below).
+# Where globs overlap, the more specific path wins (a contracts thread's <Domain>/ folder over 0.A's Contracts/**).
 phase0:
   "0.A":
     name: "Project skeleton, contracts and stubs; lead integrator"
     owner_thread: "Build Phase 0 project foundation"
     paths:
       - "Assets/Frontier/Core/**"
+      - "Assets/Frontier/Contracts/Runtime/Data/**"
+      - "Assets/Frontier/Contracts/CONTRACTS.md"
+      - "Assets/Frontier/Fakes/Runtime/Installers/**"
+      - "Assets/Frontier/Contracts/Runtime/Weather/**"
+      - "Assets/Frontier/Contracts/Tests/Weather/**"
+      - "Assets/Frontier/Fakes/Runtime/Weather/**"
+      - "Assets/Frontier/Fakes/Tests/Weather/**"
       - "Assets/Frontier/Contracts/**"
       - "Assets/Frontier/Fakes/**"
       - "tools/gen_metas.py"
@@ -31,10 +39,7 @@ phase0:
   "0.C":
     name: "Event bus, service registry and data conventions"
     owner_thread: "Build event bus and data conventions"
-    paths:
-      - "Assets/Frontier/Core/**/Events/**"
-      - "Assets/Frontier/Core/**/Services/**"
-      - "Assets/Frontier/Contracts/**/Data/**"
+    paths: []   # work folded into 0.A
   "0.D":
     name: "First-person controller and bootable test scene"
     owner_thread: "Build first-person controller and test scene"
@@ -42,6 +47,10 @@ phase0:
       - "Assets/Frontier/Player/**"
       - "Assets/Frontier/Game/Runtime/**"
       - "Assets/Frontier/Game/Scenes/**"
+      - "Assets/Frontier/Contracts/Runtime/Player/**"
+      - "Assets/Frontier/Contracts/Tests/Player/**"
+      - "Assets/Frontier/Fakes/Runtime/Player/**"
+      - "Assets/Frontier/Fakes/Tests/Player/**"
   "0.E":
     name: "Shared docs, ADRs, status board, agent rules"
     owner_thread: "Write shared docs and status board"
@@ -52,39 +61,71 @@ phase0:
   "0.F":
     name: "Time and weather contracts"
     owner_thread: "Define time and weather contracts"
-    paths: []   # area files under Contracts/ and Fakes/ by agreement with the integrator (0.A)
+    paths: []   # work folded into 0.A
   "0.G":
     name: "Terrain and world streaming contracts"
     owner_thread: "Define terrain and world streaming contracts"
-    paths: []   # area files under Contracts/ and Fakes/ by agreement with the integrator (0.A)
+    paths:
+      - "Assets/Frontier/Contracts/Runtime/World/**"
+      - "Assets/Frontier/Contracts/Tests/World/**"
+      - "Assets/Frontier/Fakes/Runtime/World/**"
+      - "Assets/Frontier/Fakes/Tests/World/**"
   "0.H":
     name: "Water and river contracts"
     owner_thread: "Define water and river contracts"
-    paths: []   # area files under Contracts/ and Fakes/ by agreement with the integrator (0.A)
+    paths:
+      - "Assets/Frontier/Contracts/Runtime/Water/**"
+      - "Assets/Frontier/Contracts/Tests/Water/**"
+      - "Assets/Frontier/Fakes/Runtime/Water/**"
+      - "Assets/Frontier/Fakes/Tests/Water/**"
   "0.I":
     name: "Survival stats contracts"
     owner_thread: "Define survival stats contracts"
-    paths: []   # area files under Contracts/ and Fakes/ by agreement with the integrator (0.A)
+    paths:
+      - "Assets/Frontier/Contracts/Runtime/Survival/**"
+      - "Assets/Frontier/Contracts/Tests/Survival/**"
+      - "Assets/Frontier/Fakes/Runtime/Survival/**"
+      - "Assets/Frontier/Fakes/Tests/Survival/**"
   "0.J":
     name: "Items, inventory and crafting contracts"
     owner_thread: "Define items, inventory and crafting contracts"
-    paths: []   # area files under Contracts/ and Fakes/ by agreement with the integrator (0.A)
+    paths:
+      - "Assets/Frontier/Contracts/Runtime/Items/**"
+      - "Assets/Frontier/Contracts/Tests/Items/**"
+      - "Assets/Frontier/Fakes/Runtime/Items/**"
+      - "Assets/Frontier/Fakes/Tests/Items/**"
   "0.K":
     name: "Damage and health contracts"
     owner_thread: "Define damage and health contracts"
-    paths: []   # area files under Contracts/ and Fakes/ by agreement with the integrator (0.A)
+    paths:
+      - "Assets/Frontier/Contracts/Runtime/Combat/**"
+      - "Assets/Frontier/Contracts/Tests/Combat/**"
+      - "Assets/Frontier/Fakes/Runtime/Combat/**"
+      - "Assets/Frontier/Fakes/Tests/Combat/**"
   "0.L":
     name: "Wildlife and AI contracts"
     owner_thread: "Define wildlife and AI contracts"
-    paths: []   # area files under Contracts/ and Fakes/ by agreement with the integrator (0.A)
+    paths:
+      - "Assets/Frontier/Contracts/Runtime/Wildlife/**"
+      - "Assets/Frontier/Contracts/Tests/Wildlife/**"
+      - "Assets/Frontier/Fakes/Runtime/Wildlife/**"
+      - "Assets/Frontier/Fakes/Tests/Wildlife/**"
   "0.M":
     name: "Audio contracts"
     owner_thread: "Define audio contracts"
-    paths: []   # area files under Contracts/ and Fakes/ by agreement with the integrator (0.A)
+    paths:
+      - "Assets/Frontier/Contracts/Runtime/Audio/**"
+      - "Assets/Frontier/Contracts/Tests/Audio/**"
+      - "Assets/Frontier/Fakes/Runtime/Audio/**"
+      - "Assets/Frontier/Fakes/Tests/Audio/**"
   "0.N":
     name: "Save and load contracts"
     owner_thread: "Define save and load contracts"
-    paths: []   # area files under Contracts/ and Fakes/ by agreement with the integrator (0.A)
+    paths:
+      - "Assets/Frontier/Contracts/Runtime/Save/**"
+      - "Assets/Frontier/Contracts/Tests/Save/**"
+      - "Assets/Frontier/Fakes/Runtime/Save/**"
+      - "Assets/Frontier/Fakes/Tests/Save/**"
   "0.O":
     name: "URP settings for a laptop without a dedicated GPU"
     owner_thread: "Tune URP settings for low-end laptop"
