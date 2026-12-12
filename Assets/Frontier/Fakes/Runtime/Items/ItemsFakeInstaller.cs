@@ -7,7 +7,7 @@ namespace Frontier.Fakes
     /// Installs the inventory, equipment, crafting and spoilage fakes if the real ones are missing, and ages perishables
     /// in every registered inventory on each <see cref="HourPassed"/> and <see cref="TimeSkipped"/>, using the weather
     /// service's air temperature if there is one (20 °C otherwise).
-    /// Uses the registered <see cref="IDefinitionCatalog"/>; without one the fakes see an empty catalog.
+    /// Uses the registered <see cref="IDefinitionCatalog"/>; without one it registers an empty shared one (with a warning).
     /// Debug commands: <c>items.give &lt;item id&gt; [count]</c>, <c>items.list</c>.
     /// </summary>
     public sealed class ItemsFakeInstaller : IFakeInstaller
@@ -19,8 +19,8 @@ namespace Frontier.Fakes
         {
             if (!ctx.Registry.TryGet(out IDefinitionCatalog catalog))
             {
-                Log.Warn("Fakes", "ItemsFakeInstaller: no IDefinitionCatalog registered; item fakes use an empty catalog.");
-                catalog = new DefinitionCatalog();
+                Log.Warn("Fakes", "ItemsFakeInstaller: no IDefinitionCatalog registered; registering an empty one.");
+                catalog = ctx.Offer<IDefinitionCatalog>(() => new DefinitionCatalog());
             }
 
             bool hadInventory = ctx.Registry.IsRegistered<IInventoryService>();

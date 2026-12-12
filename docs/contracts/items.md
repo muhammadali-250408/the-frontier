@@ -75,7 +75,7 @@ Preserved food (jerky, pemmican, smoked fish) is a separate item made by a recip
 
 `ItemsFakeInstaller` (order 100) offers all of the above, ages perishables in every registered inventory on `HourPassed` and
 `TimeSkipped` using the weather service's air temperature, and adds the debug commands `items.give <item id> [count]` and
-`items.list`. It uses the registered `IDefinitionCatalog` (an empty one, with a warning, if none is registered).
+`items.list`. It uses the registered `IDefinitionCatalog` (if none is registered it warns and registers an empty shared one).
 
 ## Open questions
 

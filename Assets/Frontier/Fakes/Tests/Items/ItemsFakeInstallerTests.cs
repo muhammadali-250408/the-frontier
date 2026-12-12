@@ -37,6 +37,17 @@ namespace Frontier.Fakes.Tests
         }
 
         [Test]
+        public void RegistersSharedEmptyCatalogWhenMissing()
+        {
+            using (var kernel = GameKernel.Create())
+            using (FakeServices.InstallAll())
+            {
+                Assert.That(Services.Registry.TryGet(out IDefinitionCatalog catalog), Is.True);
+                Assert.That(catalog.Count, Is.EqualTo(0));
+            }
+        }
+
+        [Test]
         public void GiveCommandAndTimeSkipSpoilMeat()
         {
             using (var kernel = GameKernel.Create(new DateTime(1851, 9, 14, 6, 0, 0)))
