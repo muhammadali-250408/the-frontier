@@ -111,5 +111,5 @@ Reference: [GameCI activation](https://game.ci/docs/github/activation).
 
 ## Recommended GitHub settings (repository admin)
 
-- Branch protection on `main`: require the **Repo checks** and **Unity EditMode tests** checks, and require branches to be up to date (or enable the merge queue).
+- Branch protection on `main`: require the **Repo checks** check, and require branches to be up to date (or enable the merge queue). Add **Unity EditMode tests** as a required check only after the licence secrets are set: while the Unity job is skipped it reports under the unexpanded name `Unity ${{ matrix.testMode }} tests`, so a required `Unity EditMode tests` check would wait forever.
 - Nightly results: watch the Actions tab or enable failure notifications for scheduled workflows.
