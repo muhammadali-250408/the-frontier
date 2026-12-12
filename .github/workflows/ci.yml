@@ -39,6 +39,11 @@ concurrency:
 env:
   PYTHONDONTWRITEBYTECODE: "1"
 
+# Explicit bash so GitHub runs steps with -eo pipefail (a piped command's failure fails the step).
+defaults:
+  run:
+    shell: bash
+
 jobs:
   # ---------------------------------------------------------------------------
   # Fast checks, no Unity. Runs in about a minute.
