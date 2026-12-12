@@ -44,7 +44,7 @@ namespace Frontier.Game.Editor
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             Build();
             EditorUtility.DisplayDialog("Frontier test scene",
-                "Built " + ScenePath + ".\n\nPress Play, click in the Game view, then use WASD, mouse, Shift, Ctrl or C, and Space.",
+                "Built " + ScenePath + ".\n\nPress Play, click in the Game view, then use WASD, mouse, Shift, Ctrl or C, and Space. The ` key opens the debug console (try time.set 18:00).",
                 "OK");
         }
 
@@ -65,18 +65,28 @@ namespace Frontier.Game.Editor
 
             bool urp = GraphicsSettings.currentRenderPipeline != null;
             var mats = new Materials(urp);
-            CreateSun();
+            var sun = CreateSun();
             CreateSkyAndFog();
             CreateTerrain(urp);
             CreateCourse(mats);
 
             var player = PlayerPrefabBuilder.CreatePlayerInScene(new Vector3(0f, 0.05f, -6f));
 
-            var boot = new GameObject("GameBootstrap").AddComponent<GameBootstrap>();
+            var controller = player.GetComponent<Frontier.Player.FirstPersonController>();
+            var bootGo = new GameObject("GameBootstrap");
+            var boot = bootGo.AddComponent<GameBootstrap>();
             var so = new SerializedObject(boot);
-            so.FindProperty("player").objectReferenceValue = player.GetComponent<Frontier.Player.FirstPersonController>();
+            so.FindProperty("player").objectReferenceValue = controller;
+            so.FindProperty("sun").objectReferenceValue = sun;
             so.ApplyModifiedPropertiesWithoutUndo();
-            boot.transform.SetAsFirstSibling();
+
+            var console = bootGo.AddComponent<DebugConsole>();
+            var cso = new SerializedObject(console);
+            var list = cso.FindProperty("disableWhileOpen");
+            list.arraySize = 1;
+            list.GetArrayElementAtIndex(0).objectReferenceValue = controller;
+            cso.ApplyModifiedPropertiesWithoutUndo();
+            bootGo.transform.SetAsFirstSibling();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettingsFirst(ScenePath);
@@ -86,7 +96,7 @@ namespace Frontier.Game.Editor
 
         // ---------------------------------------------------------------- lighting
 
-        static void CreateSun()
+        static Light CreateSun()
         {
             var go = new GameObject("Sun");
             go.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
@@ -96,6 +106,7 @@ namespace Frontier.Game.Editor
             light.intensity = 1.3f;
             light.shadows = LightShadows.Soft;
             RenderSettings.sun = light;
+            return light;
         }
 
         static void CreateSkyAndFog()
