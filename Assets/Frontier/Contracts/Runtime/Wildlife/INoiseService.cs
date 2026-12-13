@@ -7,7 +7,8 @@ namespace Frontier.Contracts
     /// The shared hearing channel. Player, weapons, horses, NPCs and animals call <see cref="Emit"/> whenever they
     /// make a noise; listeners (animals, NPCs) poll <see cref="QueryAudible"/> on their perception tick.
     /// <para>Main thread only. Noises are kept for <see cref="RetentionSeconds"/> then dropped. Emitting does not
-    /// play audio; the audio module plays sounds and the emitter calls this as well.</para>
+    /// play audio. Sounds played through <c>IAudioService.Play</c> already forward the AI noise authored on their
+    /// audio event, so emitters call either the audio service or this, never both for the same sound.</para>
     /// <para>Fake: <c>FakeNoiseService</c> keeps a list, applies <see cref="SoundPropagation"/> only (no occlusion),
     /// and lets tests read <c>Emitted</c> and set the clock.</para>
     /// </summary>
