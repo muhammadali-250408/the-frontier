@@ -1,0 +1,20 @@
+{
+    "name": "Frontier.Player.Editor",
+    "rootNamespace": "Frontier.Player.Editor",
+    "references": [
+        "Frontier.Core",
+        "Frontier.Contracts",
+        "Frontier.Player"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

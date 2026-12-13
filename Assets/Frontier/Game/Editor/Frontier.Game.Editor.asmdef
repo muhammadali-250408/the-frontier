@@ -6,7 +6,9 @@
         "Frontier.Contracts",
         "Frontier.Game",
         "Unity.RenderPipelines.Universal.Runtime",
-        "Unity.RenderPipelines.Core.Runtime"
+        "Unity.RenderPipelines.Core.Runtime",
+        "Frontier.Player",
+        "Frontier.Player.Editor"
     ],
     "includePlatforms": [
         "Editor"
