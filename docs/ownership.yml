@@ -1,0 +1,622 @@
+# Path ownership map. Read by tools/ci/check_ownership.py (report-only for now).
+# Every path belongs to one workstream. Plain path prefixes or simple globs (* and **).
+# A module's shared files (its CLAUDE.md, asmdefs, Sandbox/) belong to the module lead:
+# the lowest-numbered active sub-workstream in that module unless noted.
+# Change this file in a PR reviewed by the integrator.
+
+version: 1
+
+# Phase 0 split (until Phase 0 exits; these entries win over the workstream entries below).
+# Where globs overlap, the more specific path wins (a contracts thread's <Domain>/ folder over 0.A's Contracts/**).
+phase0:
+  "0.A":
+    name: "Project skeleton, contracts and stubs; lead integrator"
+    owner_thread: "Build Phase 0 project foundation"
+    paths:
+      - "Assets/Frontier/Core/**"
+      - "Assets/Frontier/Contracts/Runtime/Data/**"
+      - "Assets/Frontier/Contracts/CONTRACTS.md"
+      - "Assets/Frontier/Fakes/Runtime/Installers/**"
+      - "Assets/Frontier/Contracts/Runtime/Weather/**"
+      - "Assets/Frontier/Contracts/Tests/Weather/**"
+      - "Assets/Frontier/Fakes/Runtime/Weather/**"
+      - "Assets/Frontier/Fakes/Tests/Weather/**"
+      - "Assets/Frontier/Contracts/**"
+      - "Assets/Frontier/Fakes/**"
+      - "tools/gen_metas.py"
+      - "tools/setup/**"
+      - "ProjectSettings/**"
+      - "Packages/**"
+      - ".gitattributes"
+      - ".gitignore"
+  "0.B":
+    name: "CI and Unity tests"
+    owner_thread: "Set up CI and Unity tests"
+    paths:
+      - ".github/**"
+      - "tools/ci/**"
+      - "docs/ci.md"
+  "0.C":
+    name: "Event bus, service registry and data conventions"
+    owner_thread: "Build event bus and data conventions"
+    paths: []   # work folded into 0.A
+  "0.D":
+    name: "First-person controller and bootable test scene"
+    owner_thread: "Build first-person controller and test scene"
+    paths:
+      - "Assets/Frontier/Player/**"
+      - "Assets/Frontier/Game/Runtime/**"
+      - "Assets/Frontier/Game/Scenes/**"
+      - "Assets/Frontier/Contracts/Runtime/Player/**"
+      - "Assets/Frontier/Contracts/Tests/Player/**"
+      - "Assets/Frontier/Fakes/Runtime/Player/**"
+      - "Assets/Frontier/Fakes/Tests/Player/**"
+  "0.E":
+    name: "Shared docs, ADRs, status board, agent rules"
+    owner_thread: "Write shared docs and status board"
+    paths:
+      - "docs/**"
+      - "CLAUDE.md"
+      - "AGENTS.md"
+  "0.F":
+    name: "Time and weather contracts"
+    owner_thread: "Define time and weather contracts"
+    paths: []   # work folded into 0.A
+  "0.G":
+    name: "Terrain and world streaming contracts"
+    owner_thread: "Define terrain and world streaming contracts"
+    paths:
+      - "Assets/Frontier/Contracts/Runtime/World/**"
+      - "Assets/Frontier/Contracts/Tests/World/**"
+      - "Assets/Frontier/Fakes/Runtime/World/**"
+      - "Assets/Frontier/Fakes/Tests/World/**"
+  "0.H":
+    name: "Water and river contracts"
+    owner_thread: "Define water and river contracts"
+    paths:
+      - "Assets/Frontier/Contracts/Runtime/Water/**"
+      - "Assets/Frontier/Contracts/Tests/Water/**"
+      - "Assets/Frontier/Fakes/Runtime/Water/**"
+      - "Assets/Frontier/Fakes/Tests/Water/**"
+  "0.I":
+    name: "Survival stats contracts"
+    owner_thread: "Define survival stats contracts"
+    paths:
+      - "Assets/Frontier/Contracts/Runtime/Survival/**"
+      - "Assets/Frontier/Contracts/Tests/Survival/**"
+      - "Assets/Frontier/Fakes/Runtime/Survival/**"
+      - "Assets/Frontier/Fakes/Tests/Survival/**"
+  "0.J":
+    name: "Items, inventory and crafting contracts"
+    owner_thread: "Define items, inventory and crafting contracts"
+    paths:
+      - "Assets/Frontier/Contracts/Runtime/Items/**"
+      - "Assets/Frontier/Contracts/Tests/Items/**"
+      - "Assets/Frontier/Fakes/Runtime/Items/**"
+      - "Assets/Frontier/Fakes/Tests/Items/**"
+  "0.K":
+    name: "Damage and health contracts"
+    owner_thread: "Define damage and health contracts"
+    paths:
+      - "Assets/Frontier/Contracts/Runtime/Combat/**"
+      - "Assets/Frontier/Contracts/Tests/Combat/**"
+      - "Assets/Frontier/Fakes/Runtime/Combat/**"
+      - "Assets/Frontier/Fakes/Tests/Combat/**"
+  "0.L":
+    name: "Wildlife and AI contracts"
+    owner_thread: "Define wildlife and AI contracts"
+    paths:
+      - "Assets/Frontier/Contracts/Runtime/Wildlife/**"
+      - "Assets/Frontier/Contracts/Tests/Wildlife/**"
+      - "Assets/Frontier/Fakes/Runtime/Wildlife/**"
+      - "Assets/Frontier/Fakes/Tests/Wildlife/**"
+  "0.M":
+    name: "Audio contracts"
+    owner_thread: "Define audio contracts"
+    paths:
+      - "Assets/Frontier/Contracts/Runtime/Audio/**"
+      - "Assets/Frontier/Contracts/Tests/Audio/**"
+      - "Assets/Frontier/Fakes/Runtime/Audio/**"
+      - "Assets/Frontier/Fakes/Tests/Audio/**"
+  "0.N":
+    name: "Save and load contracts"
+    owner_thread: "Define save and load contracts"
+    paths:
+      - "Assets/Frontier/Contracts/Runtime/Save/**"
+      - "Assets/Frontier/Contracts/Tests/Save/**"
+      - "Assets/Frontier/Fakes/Runtime/Save/**"
+      - "Assets/Frontier/Fakes/Tests/Save/**"
+  "0.O":
+    name: "URP settings for a laptop without a dedicated GPU"
+    owner_thread: "Tune URP settings for low-end laptop"
+    paths:
+      - "Assets/Settings/**"
+      - "ProjectSettings/QualitySettings.asset"
+      - "ProjectSettings/GraphicsSettings.asset"
+
+workstreams:
+  "1.1":
+    name: "Project skeleton, folder layout, LFS, Force Text, CI, docs skeleton"
+    phase: 0
+    module: Game
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/core.md
+    paths:
+      - "Assets/Frontier/Game/**"
+      - "ProjectSettings/**"
+      - "Packages/**"
+      - ".gitattributes"
+      - ".gitignore"
+      - "tools/setup/**"
+      - "tools/gen_metas.py"
+  "1.2":
+    name: "Core kernel and all Phase 1-3 contracts with fakes, Bootstrap scene"
+    phase: 0
+    module: Core
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/core.md
+    paths:
+      - "Assets/Frontier/Core/**"
+      - "Assets/Frontier/Contracts/**"
+      - "Assets/Frontier/Fakes/**"
+  "1.3":
+    name: "Player controller (movement, stance, crouch, swim hook, fall damage, modifiers)"
+    phase: 1
+    module: Player
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/player.md
+    paths:
+      - "Assets/Frontier/Player/Runtime/Controller/**"
+      - "Assets/Frontier/Player/Editor/Controller/**"
+      - "Assets/Frontier/Player/Data/Controller/**"
+      - "Assets/Frontier/Player/Prefabs/Controller/**"
+      - "Assets/Frontier/Player/Tests/**/Controller*"
+  "1.4":
+    name: "First-person camera, Input System action maps, interaction raycast and prompts"
+    phase: 1
+    module: Player
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/player.md
+    paths:
+      - "Assets/Frontier/Player/Runtime/Camera/**"
+      - "Assets/Frontier/Player/Runtime/Interaction/**"
+      - "Assets/Frontier/Player/Data/Input/**"
+      - "Assets/Frontier/Player/Tests/**/Camera*"
+      - "Assets/Frontier/Player/Tests/**/Interaction*"
+  "1.5":
+    name: "Debug console, cheat commands, play-mode smoke-test harness"
+    phase: 1
+    module: Core
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/core.md
+    paths:
+      - "Assets/Frontier/Core/**/Debug/**"
+      - "Assets/Frontier/Core/Tests/**/Debug*"
+  "2.1":
+    name: "Terrain data pipeline (USGS DEM to tiled heightmaps, import tooling)"
+    phase: 1
+    module: Terrain
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/world.md
+    paths:
+      - "Assets/Frontier/Terrain/Runtime/Data/**"
+      - "Assets/Frontier/Terrain/Editor/Import/**"
+      - "Assets/Frontier/Terrain/Data/Tiles/**"
+      - "tools/terrain/**"
+  "2.2":
+    name: "World streaming (additive cell scenes, Addressables, floating origin, LOD rings)"
+    phase: 2
+    module: Terrain
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/world.md
+    paths:
+      - "Assets/Frontier/Terrain/Runtime/Streaming/**"
+      - "Assets/Frontier/Terrain/Editor/Streaming/**"
+      - "Assets/Frontier/Terrain/Data/Streaming/**"
+      - "Assets/Frontier/Terrain/Prefabs/Streaming/**"
+      - "Assets/Frontier/Terrain/Tests/**/Streaming*"
+  "2.3":
+    name: "Terrain materials and surface types"
+    phase: 2
+    module: Terrain
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/world.md
+    paths:
+      - "Assets/Frontier/Terrain/Runtime/Surfaces/**"
+      - "Assets/Frontier/Terrain/Editor/Surfaces/**"
+      - "Assets/Frontier/Terrain/Data/Surfaces/**"
+      - "Assets/Frontier/Terrain/Prefabs/Surfaces/**"
+      - "Assets/Frontier/Terrain/Tests/**/Surfaces*"
+  "3.1":
+    name: "River and lake authoring (splines carved into terrain, flow data)"
+    phase: 2
+    module: Water
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/water.md
+    paths:
+      - "Assets/Frontier/Water/Runtime/Authoring/**"
+      - "Assets/Frontier/Water/Editor/Authoring/**"
+      - "Assets/Frontier/Water/Data/Authoring/**"
+      - "Assets/Frontier/Water/Prefabs/Authoring/**"
+      - "Assets/Frontier/Water/Tests/**/Authoring*"
+  "3.2":
+    name: "Water rendering (URP shader water, foam, flow maps)"
+    phase: 3
+    module: Water
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/water.md
+    paths:
+      - "Assets/Frontier/Water/Runtime/Rendering/**"
+      - "Assets/Frontier/Water/Editor/Rendering/**"
+      - "Assets/Frontier/Water/Data/Rendering/**"
+      - "Assets/Frontier/Water/Prefabs/Rendering/**"
+      - "Assets/Frontier/Water/Tests/**/Rendering*"
+  "3.3":
+    name: "Water gameplay (swimming, fording, drinking, wet clothing, potability)"
+    phase: 3
+    module: Water
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/water.md
+    paths:
+      - "Assets/Frontier/Water/Runtime/Gameplay/**"
+      - "Assets/Frontier/Water/Editor/Gameplay/**"
+      - "Assets/Frontier/Water/Data/Gameplay/**"
+      - "Assets/Frontier/Water/Prefabs/Gameplay/**"
+      - "Assets/Frontier/Water/Tests/**/Gameplay*"
+  "4.1":
+    name: "Biome definitions (desert Southwest, PNW sub-biomes; elevation/moisture rules)"
+    phase: 1
+    module: Biomes
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/biomes.md
+    paths:
+      - "Assets/Frontier/Biomes/Runtime/Definitions/**"
+      - "Assets/Frontier/Biomes/Editor/Definitions/**"
+      - "Assets/Frontier/Biomes/Data/Definitions/**"
+      - "Assets/Frontier/Biomes/Prefabs/Definitions/**"
+      - "Assets/Frontier/Biomes/Tests/**/Definitions*"
+  "4.2":
+    name: "Procedural placement of trees, grass and rocks per cell"
+    phase: 2
+    module: Biomes
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/biomes.md
+    paths:
+      - "Assets/Frontier/Biomes/Runtime/Placement/**"
+      - "Assets/Frontier/Biomes/Editor/Placement/**"
+      - "Assets/Frontier/Biomes/Data/Placement/**"
+      - "Assets/Frontier/Biomes/Prefabs/Placement/**"
+      - "Assets/Frontier/Biomes/Tests/**/Placement*"
+  "4.3":
+    name: "Harvestable resources (felling, branches, berries, medicinal plants)"
+    phase: 3
+    module: Biomes
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/biomes.md
+    paths:
+      - "Assets/Frontier/Biomes/Runtime/Harvesting/**"
+      - "Assets/Frontier/Biomes/Editor/Harvesting/**"
+      - "Assets/Frontier/Biomes/Data/Harvesting/**"
+      - "Assets/Frontier/Biomes/Prefabs/Harvesting/**"
+      - "Assets/Frontier/Biomes/Tests/**/Harvesting*"
+  "4.4":
+    name: "Wind and foliage interaction"
+    phase: 3
+    module: Biomes
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/biomes.md
+    paths:
+      - "Assets/Frontier/Biomes/Runtime/Wind/**"
+      - "Assets/Frontier/Biomes/Editor/Wind/**"
+      - "Assets/Frontier/Biomes/Data/Wind/**"
+      - "Assets/Frontier/Biomes/Prefabs/Wind/**"
+      - "Assets/Frontier/Biomes/Tests/**/Wind*"
+  "5.1":
+    name: "Time of day, sun/moon, sky and lighting"
+    phase: 1
+    module: Weather
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/weather.md
+    paths:
+      - "Assets/Frontier/Weather/Runtime/Sky/**"
+      - "Assets/Frontier/Weather/Editor/Sky/**"
+      - "Assets/Frontier/Weather/Data/Sky/**"
+      - "Assets/Frontier/Weather/Prefabs/Sky/**"
+      - "Assets/Frontier/Weather/Tests/**/Sky*"
+  "5.2":
+    name: "Weather simulation (regional climate, fronts, temperature, seasons)"
+    phase: 2
+    module: Weather
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/weather.md
+    paths:
+      - "Assets/Frontier/Weather/Runtime/Simulation/**"
+      - "Assets/Frontier/Weather/Editor/Simulation/**"
+      - "Assets/Frontier/Weather/Data/Simulation/**"
+      - "Assets/Frontier/Weather/Prefabs/Simulation/**"
+      - "Assets/Frontier/Weather/Tests/**/Simulation*"
+  "5.3":
+    name: "Weather visuals (rain, snow, fog, clouds, wet surfaces)"
+    phase: 3
+    module: Weather
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/weather.md
+    paths:
+      - "Assets/Frontier/Weather/Runtime/Visuals/**"
+      - "Assets/Frontier/Weather/Editor/Visuals/**"
+      - "Assets/Frontier/Weather/Data/Visuals/**"
+      - "Assets/Frontier/Weather/Prefabs/Visuals/**"
+      - "Assets/Frontier/Weather/Tests/**/Visuals*"
+  "6.1":
+    name: "Core stats (health, hunger, thirst, fatigue; tick rates; thresholds)"
+    phase: 1
+    module: Survival
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/survival.md
+    paths:
+      - "Assets/Frontier/Survival/Runtime/Stats/**"
+      - "Assets/Frontier/Survival/Editor/Stats/**"
+      - "Assets/Frontier/Survival/Data/Stats/**"
+      - "Assets/Frontier/Survival/Prefabs/Stats/**"
+      - "Assets/Frontier/Survival/Tests/**/Stats*"
+  "6.2":
+    name: "Temperature and exposure (weather, wetness, clothing, fire)"
+    phase: 2
+    module: Survival
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/survival.md
+    paths:
+      - "Assets/Frontier/Survival/Runtime/Temperature/**"
+      - "Assets/Frontier/Survival/Editor/Temperature/**"
+      - "Assets/Frontier/Survival/Data/Temperature/**"
+      - "Assets/Frontier/Survival/Prefabs/Temperature/**"
+      - "Assets/Frontier/Survival/Tests/**/Temperature*"
+  "6.3":
+    name: "Injury, illness and healing"
+    phase: 3
+    module: Survival
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/survival.md
+    paths:
+      - "Assets/Frontier/Survival/Runtime/Conditions/**"
+      - "Assets/Frontier/Survival/Editor/Conditions/**"
+      - "Assets/Frontier/Survival/Data/Conditions/**"
+      - "Assets/Frontier/Survival/Prefabs/Conditions/**"
+      - "Assets/Frontier/Survival/Tests/**/Conditions*"
+  "7.1":
+    name: "Item data and inventory (definitions, stacks, weight, containers)"
+    phase: 1
+    module: Inventory
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/inventory.md
+    paths:
+      - "Assets/Frontier/Inventory/Runtime/Items/**"
+      - "Assets/Frontier/Inventory/Editor/Items/**"
+      - "Assets/Frontier/Inventory/Data/Items/**"
+      - "Assets/Frontier/Inventory/Prefabs/Items/**"
+      - "Assets/Frontier/Inventory/Tests/**/Items*"
+  "7.2":
+    name: "Crafting (recipes, tools required, time cost)"
+    phase: 2
+    module: Inventory
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/inventory.md
+    paths:
+      - "Assets/Frontier/Inventory/Runtime/Crafting/**"
+      - "Assets/Frontier/Inventory/Editor/Crafting/**"
+      - "Assets/Frontier/Inventory/Data/Crafting/**"
+      - "Assets/Frontier/Inventory/Prefabs/Crafting/**"
+      - "Assets/Frontier/Inventory/Tests/**/Crafting*"
+  "7.3":
+    name: "Camps, fire and shelter (placement, fuel, cooking, sleep/time skip)"
+    phase: 3
+    module: Inventory
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/inventory.md
+    paths:
+      - "Assets/Frontier/Inventory/Runtime/Camps/**"
+      - "Assets/Frontier/Inventory/Editor/Camps/**"
+      - "Assets/Frontier/Inventory/Data/Camps/**"
+      - "Assets/Frontier/Inventory/Prefabs/Camps/**"
+      - "Assets/Frontier/Inventory/Tests/**/Camps*"
+  "7.4":
+    name: "Equipment and clothing (slots, insulation, wetness, wear)"
+    phase: 2
+    module: Inventory
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/inventory.md
+    paths:
+      - "Assets/Frontier/Inventory/Runtime/Equipment/**"
+      - "Assets/Frontier/Inventory/Editor/Equipment/**"
+      - "Assets/Frontier/Inventory/Data/Equipment/**"
+      - "Assets/Frontier/Inventory/Prefabs/Equipment/**"
+      - "Assets/Frontier/Inventory/Tests/**/Equipment*"
+  "8.1":
+    name: "Animal AI framework (perception, states, herds, flee/attack)"
+    phase: 2
+    module: Wildlife
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/wildlife.md
+    paths:
+      - "Assets/Frontier/Wildlife/Runtime/AI/**"
+      - "Assets/Frontier/Wildlife/Editor/AI/**"
+      - "Assets/Frontier/Wildlife/Data/AI/**"
+      - "Assets/Frontier/Wildlife/Prefabs/AI/**"
+      - "Assets/Frontier/Wildlife/Tests/**/AI*"
+  "8.2":
+    name: "Species roster and population spawning by biome, time and season"
+    phase: 3
+    module: Wildlife
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/wildlife.md
+    paths:
+      - "Assets/Frontier/Wildlife/Runtime/Spawning/**"
+      - "Assets/Frontier/Wildlife/Editor/Spawning/**"
+      - "Assets/Frontier/Wildlife/Data/Spawning/**"
+      - "Assets/Frontier/Wildlife/Prefabs/Spawning/**"
+      - "Assets/Frontier/Wildlife/Tests/**/Spawning*"
+  "8.3":
+    name: "Hunting (tracks, blood trails, carcasses, skinning yields)"
+    phase: 3
+    module: Wildlife
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/wildlife.md
+    paths:
+      - "Assets/Frontier/Wildlife/Runtime/Hunting/**"
+      - "Assets/Frontier/Wildlife/Editor/Hunting/**"
+      - "Assets/Frontier/Wildlife/Data/Hunting/**"
+      - "Assets/Frontier/Wildlife/Prefabs/Hunting/**"
+      - "Assets/Frontier/Wildlife/Tests/**/Hunting*"
+  "9.1":
+    name: "Weapon framework (ballistics, reload states, ammo as items, damage)"
+    phase: 1
+    module: Weapons
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/combat.md
+    paths:
+      - "Assets/Frontier/Weapons/Runtime/Framework/**"
+      - "Assets/Frontier/Weapons/Editor/Framework/**"
+      - "Assets/Frontier/Weapons/Data/Framework/**"
+      - "Assets/Frontier/Weapons/Prefabs/Framework/**"
+      - "Assets/Frontier/Weapons/Tests/**/Framework*"
+  "9.2":
+    name: "Period firearms content (rifles, revolvers, shotgun; viewmodels)"
+    phase: 2
+    module: Weapons
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/combat.md
+    paths:
+      - "Assets/Frontier/Weapons/Runtime/Firearms/**"
+      - "Assets/Frontier/Weapons/Editor/Firearms/**"
+      - "Assets/Frontier/Weapons/Data/Firearms/**"
+      - "Assets/Frontier/Weapons/Prefabs/Firearms/**"
+      - "Assets/Frontier/Weapons/Tests/**/Firearms*"
+  "9.3":
+    name: "Knives, bows, axes and tools"
+    phase: 3
+    module: Weapons
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/combat.md
+    paths:
+      - "Assets/Frontier/Weapons/Runtime/Melee/**"
+      - "Assets/Frontier/Weapons/Editor/Melee/**"
+      - "Assets/Frontier/Weapons/Data/Melee/**"
+      - "Assets/Frontier/Weapons/Prefabs/Melee/**"
+      - "Assets/Frontier/Weapons/Tests/**/Melee*"
+  "10.1":
+    name: "Horse locomotion and riding"
+    phase: 4
+    module: Horses
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/horses.md
+    paths:
+      - "Assets/Frontier/Horses/Runtime/Riding/**"
+      - "Assets/Frontier/Horses/Editor/Riding/**"
+      - "Assets/Frontier/Horses/Data/Riding/**"
+      - "Assets/Frontier/Horses/Prefabs/Riding/**"
+      - "Assets/Frontier/Horses/Tests/**/Riding*"
+  "10.2":
+    name: "Horse care and bonding"
+    phase: 4
+    module: Horses
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/horses.md
+    paths:
+      - "Assets/Frontier/Horses/Runtime/Care/**"
+      - "Assets/Frontier/Horses/Editor/Care/**"
+      - "Assets/Frontier/Horses/Data/Care/**"
+      - "Assets/Frontier/Horses/Prefabs/Care/**"
+      - "Assets/Frontier/Horses/Tests/**/Care*"
+  "11.1":
+    name: "NPC framework (schedules, simple dialogue, interaction, perception)"
+    phase: 3
+    module: Settlements
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/settlements.md
+    paths:
+      - "Assets/Frontier/Settlements/Runtime/Npc/**"
+      - "Assets/Frontier/Settlements/Editor/Npc/**"
+      - "Assets/Frontier/Settlements/Data/Npc/**"
+      - "Assets/Frontier/Settlements/Prefabs/Npc/**"
+      - "Assets/Frontier/Settlements/Tests/**/Npc*"
+  "11.2":
+    name: "Settlements and trading posts (layouts, shops, prices)"
+    phase: 4
+    module: Settlements
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/settlements.md
+    paths:
+      - "Assets/Frontier/Settlements/Runtime/Trade/**"
+      - "Assets/Frontier/Settlements/Editor/Trade/**"
+      - "Assets/Frontier/Settlements/Data/Trade/**"
+      - "Assets/Frontier/Settlements/Prefabs/Trade/**"
+      - "Assets/Frontier/Settlements/Tests/**/Trade*"
+  "11.3":
+    name: "Native nations content (with consultants; review gate)"
+    phase: 4
+    module: Settlements
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/settlements.md
+    paths:
+      - "Assets/Frontier/Settlements/Runtime/Nations/**"
+      - "Assets/Frontier/Settlements/Editor/Nations/**"
+      - "Assets/Frontier/Settlements/Data/Nations/**"
+      - "Assets/Frontier/Settlements/Prefabs/Nations/**"
+      - "Assets/Frontier/Settlements/Tests/**/Nations*"
+  "11.4":
+    name: "Factions and reputation"
+    phase: 3
+    module: Settlements
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/settlements.md
+    paths:
+      - "Assets/Frontier/Settlements/Runtime/Reputation/**"
+      - "Assets/Frontier/Settlements/Editor/Reputation/**"
+      - "Assets/Frontier/Settlements/Data/Reputation/**"
+      - "Assets/Frontier/Settlements/Prefabs/Reputation/**"
+      - "Assets/Frontier/Settlements/Tests/**/Reputation*"
+  "12.1":
+    name: "Audio framework (mixer, ambience zones, footsteps by surface)"
+    phase: 1
+    module: Audio
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/audio.md
+    paths:
+      - "Assets/Frontier/Audio/**"
+  "12.2":
+    name: "HUD and menus (UI Toolkit)"
+    phase: 2
+    module: UI
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/ui.md
+    paths:
+      - "Assets/Frontier/UI/**"
+  "12.3":
+    name: "Save/load (slots, autosave, schema versioning, migration)"
+    phase: 2
+    module: Save
+    owner_thread: null   # set when a thread claims it
+    contract_page: docs/contracts/save.md
+    paths:
+      - "Assets/Frontier/Save/**"
+
+# Anyone may edit these (keep to your own row/section)
+shared:
+  - "docs/STATUS.md"
+  - "docs/INTEGRATION_LOG.md"
+  - "docs/contracts/**"   # Requested entries by consumers; provider owns the rest of its page
+
+# Changes here need integrator review (and an ADR for breaking contract changes)
+protected:
+  - "Assets/Frontier/Contracts/**"
+  - "Assets/Frontier/Core/**"
+  - "Assets/Frontier/Game/Scenes/Bootstrap.unity"
+  - "ProjectSettings/**"
+  - "Packages/manifest.json"
+  - "Packages/packages-lock.json"
+  - "docs/adr/**"
+  - "docs/ownership.yml"
+  - "docs/GDD.md"           # product owner approves
+  - ".github/**"
+  - "CLAUDE.md"
+  - "AGENTS.md"
