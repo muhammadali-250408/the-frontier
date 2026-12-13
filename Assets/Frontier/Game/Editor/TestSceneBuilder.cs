@@ -1,4 +1,5 @@
 using System.IO;
+using Frontier.Game.Editor.Rendering;
 using Frontier.Player.Editor;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -30,7 +31,17 @@ namespace Frontier.Game.Editor
             if (Application.isBatchMode) return;
             EditorApplication.delayCall += () =>
             {
-                if (File.Exists(ScenePath) || SessionState.GetBool(AutoBuildKey, false)) return;
+                // Scenes built before a URP asset existed have Standard-shader materials, which
+                // render magenta once URP is active. Repair them in place (GUIDs kept).
+                if (File.Exists(ScenePath))
+                {
+                    // Make sure URP is assigned first: QualityTierBuilder's own first-tick build may
+                    // not have run yet (delayCall order between the two classes is not fixed).
+                    if (GraphicsSettings.defaultRenderPipeline == null) QualityTierBuilder.Build();
+                    RepairMaterials();
+                    return;
+                }
+                if (SessionState.GetBool(AutoBuildKey, false)) return;
                 SessionState.SetBool(AutoBuildKey, true);
                 if (EditorApplication.isPlayingOrWillChangePlaymode) return;
                 if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -61,9 +72,17 @@ namespace Frontier.Game.Editor
         {
             EnsureFolder(GeneratedDir);
 
+            // The materials below pick their shader from the active pipeline, so the URP asset must
+            // exist first. On a fresh clone this builder and QualityTierBuilder both run on the first
+            // editor tick in no fixed order; without this the scene could be built under the
+            // Built-in pipeline (Standard shader) and turn magenta a moment later when URP is assigned.
+            if (GraphicsSettings.defaultRenderPipeline == null)
+                QualityTierBuilder.Build();
+
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             bool urp = GraphicsSettings.currentRenderPipeline != null;
+            if (!urp) Debug.LogWarning("[Frontier.Game] URP asset still missing after building quality tiers; using Standard shaders.");
             var mats = new Materials(urp);
             var sun = CreateSun();
             CreateSkyAndFog();
@@ -296,6 +315,58 @@ namespace Frontier.Game.Editor
             go.GetComponent<MeshRenderer>().sharedMaterial = mat;
             go.isStatic = true;
             return go;
+        }
+
+        // ---------------------------------------------------------------- repair
+
+        /// <summary>
+        /// Switches any generated material whose shader the active pipeline can't draw (Standard under
+        /// URP, or a missing shader) to URP/Lit, keeping its colour and its asset GUID, so the scene
+        /// references stay intact. Returns how many materials it changed.
+        /// </summary>
+        [MenuItem("Frontier/Rendering/Repair Pink Materials", priority = 20)]
+        public static void RepairMaterialsFromMenu()
+        {
+            if (GraphicsSettings.defaultRenderPipeline == null)
+                QualityTierBuilder.Build();
+            int n = RepairMaterials();
+            Debug.Log($"[Frontier.Game] Repaired {n} material(s) in {GeneratedDir}.");
+        }
+
+        public static int RepairMaterials()
+        {
+            if (GraphicsSettings.currentRenderPipeline == null || !AssetDatabase.IsValidFolder(GeneratedDir)) return 0;
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit == null) return 0;
+
+            int fixedCount = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:Material", new[] { GeneratedDir }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (m == null || !NeedsUrpShader(m.shader)) continue;
+
+                Color color = m.HasProperty("_Color") ? m.GetColor("_Color") : Color.white;
+                float smooth = m.HasProperty("_Glossiness") ? m.GetFloat("_Glossiness") : 0.15f;
+                m.shader = lit;
+                m.SetColor("_BaseColor", color);
+                m.SetFloat("_Smoothness", smooth);
+                EditorUtility.SetDirty(m);
+                fixedCount++;
+            }
+            if (fixedCount > 0)
+            {
+                AssetDatabase.SaveAssets();
+                Debug.Log($"[Frontier.Game] Switched {fixedCount} test scene material(s) to URP/Lit (they were made before URP was set up).");
+            }
+            return fixedCount;
+        }
+
+        static bool NeedsUrpShader(Shader shader)
+        {
+            if (shader == null || !shader.isSupported) return true;
+            string n = shader.name;
+            return n == "Standard" || n == "Standard (Specular setup)" || n == "Hidden/InternalErrorShader";
         }
 
         // ---------------------------------------------------------------- helpers
