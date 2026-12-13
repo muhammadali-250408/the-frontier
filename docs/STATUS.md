@@ -8,7 +8,7 @@
 
 | Phase | Sub-workstreams | Todo | In progress | Blocked | Review | Done |
 |---|---|---|---|---|---|---|
-| 0 Foundation | 15 Phase 0 threads | 0 | 1 | 2 | 0 | 12 |
+| 0 Foundation | 15 Phase 0 threads | 0 | 1 | 1 | 0 | 13 |
 | 1 | 10 | 10 | 0 | 0 | 0 | 0 |
 | 2 | 12 | 12 | 0 | 0 | 0 | 0 |
 | 3 | 12 | 12 | 0 | 0 | 0 | 0 |
@@ -20,7 +20,7 @@ Phase 0 is split across parallel threads; the integrator (0.A) merges them, and 
 
 | ID | Part | Thread | Owns | State | Blocked by | PR | Notes | Updated |
 |---|---|---|---|---|---|---|---|---|
-| 0.A | Project skeleton, contracts and stubs; lead integrator | Build Phase 0 project foundation | Core/**, Contracts/Runtime/Data/, Contracts/Runtime/Weather/, Fakes/Runtime/Installers/, rest of Contracts/ and Fakes/, tools/gen_metas.py, tools/setup/ | in progress |  | [#1](https://github.com/muhammadali-250408/the-frontier/pull/1) | Kernel, event bus, services, clock, ticks, saves, debug commands, weather contracts, fakes merged 2026-12-13. All other Phase 0 PRs merged (last: #4, #12, #13); main CI green. Waiting on audio and save contracts, then the Phase 0 gate. | 2026-12-13 |
+| 0.A | Project skeleton, contracts and stubs; lead integrator | Build Phase 0 project foundation | Core/**, Contracts/Runtime/Data/, Contracts/Runtime/Weather/, Fakes/Runtime/Installers/, rest of Contracts/ and Fakes/, tools/gen_metas.py, tools/setup/ | in progress |  | [#1](https://github.com/muhammadali-250408/the-frontier/pull/1) | Kernel, event bus, services, clock, ticks, saves, debug commands, weather contracts, fakes merged 2026-12-13. All other Phase 0 PRs merged (through #16); main CI green. Waiting on audio contracts (0.M), then the Phase 0 gate. | 2026-12-13 |
 | 0.B | CI and Unity tests | Set up CI and Unity tests | .github/, tools/ci/, docs/ci.md | done |  | [#2](https://github.com/muhammadali-250408/the-frontier/pull/2) | GameCI EditMode/PlayMode, Windows build, asmdef check. EditMode check required once Unity licence secrets exist (docs/ci.md). | 2026-12-13 |
 | 0.C | Event bus, service registry and data conventions | Build event bus and data conventions | (folded into 0.A) | done |  | [#1](https://github.com/muhammadali-250408/the-frontier/pull/1) | Folded into PR #1. | 2026-12-13 |
 | 0.D | First-person controller and bootable test scene | Build first-person controller and test scene | Player/, Game/Runtime/, Game/Scenes/, Contracts/ and Fakes/ Runtime+Tests/Player/ | done |  | [#4](https://github.com/muhammadali-250408/the-frontier/pull/4) | First-person controller and bootable test scene. | 2026-12-13 |
@@ -30,10 +30,10 @@ Phase 0 is split across parallel threads; the integrator (0.A) merges them, and 
 | 0.H | Water and river contracts | Define water and river contracts | Contracts/ and Fakes/ Runtime+Tests/Water/ | done |  | [#8](https://github.com/muhammadali-250408/the-frontier/pull/8) |  | 2026-12-13 |
 | 0.I | Survival stats contracts | Define survival stats contracts | Contracts/ and Fakes/ Runtime+Tests/Survival/ | done |  | [#5](https://github.com/muhammadali-250408/the-frontier/pull/5) | Survival contracts, fakes and tests merged. | 2026-12-13 |
 | 0.J | Items, inventory and crafting contracts | Define items, inventory and crafting contracts | Contracts/ and Fakes/ Runtime+Tests/Items/ | done |  | [#10](https://github.com/muhammadali-250408/the-frontier/pull/10) | Merged; also adds docs/contracts/items.md. | 2026-12-13 |
-| 0.K | Damage and health contracts | Define damage and health contracts | Contracts/ and Fakes/ Runtime+Tests/Combat/ | done |  | [#11](https://github.com/muhammadali-250408/the-frontier/pull/11) |  | 2026-12-13 |
+| 0.K | Damage and health contracts | Define damage and health contracts | Contracts/ and Fakes/ Runtime+Tests/Combat/ | done |  | [#11](https://github.com/muhammadali-250408/the-frontier/pull/11), [#16](https://github.com/muhammadali-250408/the-frontier/pull/16) | #16 adds the combat installer, WeaponDefinition, IHarvestable. | 2026-12-13 |
 | 0.L | Wildlife and AI contracts | Define wildlife and AI contracts | Contracts/ and Fakes/ Runtime+Tests/Wildlife/ | done |  | [#9](https://github.com/muhammadali-250408/the-frontier/pull/9) |  | 2026-12-13 |
 | 0.M | Audio contracts | Define audio contracts | Contracts/ and Fakes/ Runtime+Tests/Audio/ | blocked | restart needed |  | Stopped (usage limit); no PR yet. | 2026-12-13 |
-| 0.N | Save and load contracts | Define save and load contracts | Contracts/ and Fakes/ Runtime+Tests/Save/ | blocked | restart needed |  | Stopped (usage limit); no PR yet. | 2026-12-13 |
+| 0.N | Save and load contracts | Define save and load contracts | Contracts/ and Fakes/ Runtime+Tests/Save/ | done |  | [#15](https://github.com/muhammadali-250408/the-frontier/pull/15) | Save/load contracts merged. | 2026-12-13 |
 | 0.O | URP settings for a laptop without a dedicated GPU | Tune URP settings for low-end laptop | URP assets and quality tiers (ProjectSettings/, Settings/) | done |  | [#6](https://github.com/muhammadali-250408/the-frontier/pull/6) | Low/Medium/High URP quality tiers; see docs/rendering/quality-tiers.md. | 2026-12-13 |
 
 Product owner tasks for the Phase 0 gate (not tracked as threads): install Unity Hub and 6000.3.28f1; activate a Unity licence for CI secrets (GameCI); clone and open the project; decide the setting year ([ADR-0006](adr/0006-setting-year.md)).

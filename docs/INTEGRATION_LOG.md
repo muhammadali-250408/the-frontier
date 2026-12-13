@@ -14,6 +14,11 @@ Entry format:
 
 ---
 
+## 2026-12-13: save and combat follow-ups merged
+
+- **Merged:** #14 status update, #15 save/load contracts (0.N done; `docs/contracts/save.md` rewritten), #16 combat installer, `WeaponDefinition`, `IHarvestable`.
+- **Needs action:** → 0.M audio contracts are the last Phase 0 piece without a PR.
+
 ## 2026-12-13: Phase 0 PRs merged
 
 - **Merged, in order:** #1, #2, #3, #5, #7 terrain/world, #8 water, #9 wildlife, #10 items/inventory/crafting, #11 combat, #6 URP quality tiers, #4 first-person controller and test scene, #12 status update, #13 wildlife population keyed by `CellCoord`. Main CI green; Unity test and build jobs skip until the Unity licence secrets are added.
