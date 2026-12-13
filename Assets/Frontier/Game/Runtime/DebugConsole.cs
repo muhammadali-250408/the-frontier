@@ -1,9 +1,7 @@
 using System.Collections.Generic;
 using Frontier.Core;
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
-#endif
 
 namespace Frontier.Game
 {
@@ -30,14 +28,8 @@ namespace Frontier.Game
 
         static bool TogglePressed()
         {
-#if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
             return kb != null && kb.backquoteKey.wasPressedThisFrame;
-#elif ENABLE_LEGACY_INPUT_MANAGER
-            return Input.GetKeyDown(KeyCode.BackQuote);
-#else
-            return false;
-#endif
         }
 
         void SetOpen(bool open)
