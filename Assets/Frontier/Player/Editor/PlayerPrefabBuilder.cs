@@ -55,6 +55,9 @@ namespace Frontier.Player.Editor
             var controller = player.AddComponent<FirstPersonController>();
             var so = new SerializedObject(controller);
             so.FindProperty("cameraPivot").objectReferenceValue = pivot;
+            var actions = AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>(PlayerInputReader.DefaultAssetPath);
+            if (actions == null) Debug.LogError($"Input actions asset not found at {PlayerInputReader.DefaultAssetPath}");
+            so.FindProperty("inputActions").objectReferenceValue = actions;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             player.AddComponent<PlayerDebugOverlay>();

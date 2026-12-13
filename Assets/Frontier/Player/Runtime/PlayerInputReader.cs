@@ -1,7 +1,5 @@
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
-#endif
 
 namespace Frontier.Player
 {
@@ -21,96 +19,78 @@ namespace Frontier.Player
     }
 
     /// <summary>
-    /// Reads input through the Input System package when the project enables it, or through the
-    /// legacy Input Manager otherwise, so the controller works with either Active Input Handling
-    /// setting. With "Both", the Input System path is used.
-    /// Phase 1 (workstream 1.4) is expected to swap this for the shared InputActions asset; keep
-    /// the action names Move, Look, Jump, Sprint, Crouch.
+    /// Reads the "Player" action map of the shared input actions asset
+    /// (<see cref="DefaultAssetPath"/>) through the Input System package. Each reader works on its
+    /// own copy of the asset, so enabling or disabling one player never affects another.
     /// </summary>
     public sealed class PlayerInputReader : System.IDisposable
     {
-#if ENABLE_INPUT_SYSTEM
-        readonly InputActionMap map;
-        readonly InputAction move, lookMouse, lookStick, jump, sprint, crouch;
+        public const string DefaultAssetPath = "Assets/Frontier/Player/Data/Input/FrontierInput.inputactions";
+        public const string MapName = "Player";
 
-        public PlayerInputReader()
+        /// <summary>Action names in the Player map. Other code should use these, not string literals.</summary>
+        public static class Actions
         {
-            map = new InputActionMap("Player");
+            public const string Move = "Move";
+            public const string Look = "Look";
+            public const string LookStick = "LookStick";
+            public const string Jump = "Jump";
+            public const string Sprint = "Sprint";
+            public const string Crouch = "Crouch";
+            public const string ReleaseCursor = "ReleaseCursor";
+            public const string CaptureCursor = "CaptureCursor";
+            public const string ToggleOverlay = "ToggleOverlay";
 
-            move = map.AddAction("Move", InputActionType.Value, expectedControlLayout: "Vector2");
-            move.AddCompositeBinding("2DVector")
-                .With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
-                .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
-            move.AddCompositeBinding("2DVector")
-                .With("Up", "<Keyboard>/upArrow").With("Down", "<Keyboard>/downArrow")
-                .With("Left", "<Keyboard>/leftArrow").With("Right", "<Keyboard>/rightArrow");
-            move.AddBinding("<Gamepad>/leftStick");
+            public static readonly string[] All =
+                { Move, Look, LookStick, Jump, Sprint, Crouch, ReleaseCursor, CaptureCursor, ToggleOverlay };
+        }
 
-            lookMouse = map.AddAction("Look", InputActionType.PassThrough, "<Mouse>/delta", expectedControlLayout: "Vector2");
-            lookStick = map.AddAction("LookStick", InputActionType.Value, "<Gamepad>/rightStick", expectedControlLayout: "Vector2");
+        readonly InputActionAsset asset;
+        readonly InputActionMap map;
+        readonly InputAction move, look, lookStick, jump, sprint, crouch, releaseCursor, captureCursor, toggleOverlay;
 
-            jump = map.AddAction("Jump", InputActionType.Button, "<Keyboard>/space");
-            jump.AddBinding("<Gamepad>/buttonSouth");
-
-            sprint = map.AddAction("Sprint", InputActionType.Button, "<Keyboard>/leftShift");
-            sprint.AddBinding("<Gamepad>/leftStickPress");
-
-            crouch = map.AddAction("Crouch", InputActionType.Button, "<Keyboard>/leftCtrl");
-            crouch.AddBinding("<Keyboard>/c");
-            crouch.AddBinding("<Gamepad>/buttonEast");
+        /// <param name="source">The shared actions asset. A copy is made; the source is never enabled.</param>
+        public PlayerInputReader(InputActionAsset source)
+        {
+            if (source == null) throw new System.ArgumentNullException(nameof(source));
+            asset = Object.Instantiate(source);
+            map = asset.FindActionMap(MapName, throwIfNotFound: true);
+            move = map.FindAction(Actions.Move, true);
+            look = map.FindAction(Actions.Look, true);
+            lookStick = map.FindAction(Actions.LookStick, true);
+            jump = map.FindAction(Actions.Jump, true);
+            sprint = map.FindAction(Actions.Sprint, true);
+            crouch = map.FindAction(Actions.Crouch, true);
+            releaseCursor = map.FindAction(Actions.ReleaseCursor, true);
+            captureCursor = map.FindAction(Actions.CaptureCursor, true);
+            toggleOverlay = map.FindAction(Actions.ToggleOverlay, true);
         }
 
         public void Enable() => map.Enable();
         public void Disable() => map.Disable();
-        public void Dispose() { map.Disable(); map.Dispose(); }
+
+        public void Dispose()
+        {
+            map.Disable();
+            if (Application.isPlaying) Object.Destroy(asset);
+            else Object.DestroyImmediate(asset);
+        }
 
         public PlayerInputFrame Read()
         {
-            var kb = Keyboard.current;
-            var mouse = Mouse.current;
             return new PlayerInputFrame
             {
                 Move = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f),
-                LookPixels = lookMouse.ReadValue<Vector2>(),
+                LookPixels = look.ReadValue<Vector2>(),
                 LookStick = lookStick.ReadValue<Vector2>(),
                 JumpPressed = jump.WasPressedThisFrame(),
                 SprintHeld = sprint.IsPressed(),
                 CrouchHeld = crouch.IsPressed(),
                 CrouchPressed = crouch.WasPressedThisFrame(),
-                ReleaseCursorPressed = kb != null && kb.escapeKey.wasPressedThisFrame,
-                CaptureCursorPressed = mouse != null && mouse.leftButton.wasPressedThisFrame,
-                ToggleOverlayPressed = kb != null && kb.f1Key.wasPressedThisFrame,
+                ReleaseCursorPressed = releaseCursor.WasPressedThisFrame(),
+                CaptureCursorPressed = captureCursor.WasPressedThisFrame(),
+                ToggleOverlayPressed = toggleOverlay.WasPressedThisFrame(),
             };
         }
-#elif ENABLE_LEGACY_INPUT_MANAGER
-        // The legacy "Mouse X/Y" axes report pixels × 0.1 with default Input Manager settings.
-        const float LegacyMouseToPixels = 10f;
-
-        public void Enable() { }
-        public void Disable() { }
-        public void Dispose() { }
-
-        public PlayerInputFrame Read()
-        {
-            return new PlayerInputFrame
-            {
-                Move = Vector2.ClampMagnitude(new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")), 1f),
-                LookPixels = new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y")) * LegacyMouseToPixels,
-                LookStick = Vector2.zero,
-                JumpPressed = Input.GetKeyDown(KeyCode.Space),
-                SprintHeld = Input.GetKey(KeyCode.LeftShift),
-                CrouchHeld = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.C),
-                CrouchPressed = Input.GetKeyDown(KeyCode.LeftControl) || Input.GetKeyDown(KeyCode.C),
-                ReleaseCursorPressed = Input.GetKeyDown(KeyCode.Escape),
-                CaptureCursorPressed = Input.GetMouseButtonDown(0),
-                ToggleOverlayPressed = Input.GetKeyDown(KeyCode.F1),
-            };
-        }
-#else
-        public void Enable() { }
-        public void Disable() { }
-        public void Dispose() { }
-        public PlayerInputFrame Read() => default;
-#endif
     }
 }

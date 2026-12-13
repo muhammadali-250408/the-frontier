@@ -18,7 +18,7 @@ public interface IPlayer {
 public interface IMovementModifier { float SpeedMultiplier { get; } }   // 0..n, multiplicative
 public interface IInteractable { string Prompt { get; } bool CanInteract(IPlayer p); void Interact(IPlayer p); }
 ```
-Also owns the single shared `InputActions` asset (1.4).
+Also owns the single shared `InputActions` asset (1.4): `Assets/Frontier/Player/Data/Input/FrontierInput.inputactions`, map `Player`. The project uses the Input System package only (Active Input Handling = Input System Package (New)); never read `UnityEngine.Input`.
 
 ## Events
 

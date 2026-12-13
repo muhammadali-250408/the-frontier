@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Frontier.Contracts;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Frontier.Player
 {
@@ -15,6 +16,8 @@ namespace Frontier.Player
     {
         [Header("References")]
         [SerializeField] Transform cameraPivot;
+        [Tooltip("Shared input actions (Player map). Assigned by the prefab builder.")]
+        [SerializeField] InputActionAsset inputActions;
 
         [Header("Movement")]
         [SerializeField] PlayerMovementSettings movement = PlayerMovementSettings.Default;
@@ -95,7 +98,21 @@ namespace Frontier.Player
             currentHeight = standingHeight;
             ConfigureBody(body, currentHeight);
             yaw = transform.eulerAngles.y;
-            input = new PlayerInputReader();
+            input = CreateInputReader();
+        }
+
+        PlayerInputReader CreateInputReader()
+        {
+#if UNITY_EDITOR
+            if (inputActions == null)
+                inputActions = UnityEditor.AssetDatabase.LoadAssetAtPath<InputActionAsset>(PlayerInputReader.DefaultAssetPath);
+#endif
+            if (inputActions == null)
+            {
+                Debug.LogError($"{name}: no input actions asset assigned; the player can't be controlled. Rebuild the player prefab (Frontier > Player > Rebuild Player Prefab).", this);
+                return null;
+            }
+            return new PlayerInputReader(inputActions);
         }
 
         void OnEnable()
@@ -117,7 +134,7 @@ namespace Frontier.Player
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
 
-            frame = input.Read();
+            frame = input != null ? input.Read() : default;
             HandleCursor();
             UpdateLook(dt);
             UpdateStance(dt);

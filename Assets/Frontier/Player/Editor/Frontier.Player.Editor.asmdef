@@ -4,7 +4,8 @@
     "references": [
         "Frontier.Core",
         "Frontier.Contracts",
-        "Frontier.Player"
+        "Frontier.Player",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"
