@@ -14,6 +14,12 @@ Entry format:
 
 ---
 
+## 2026-12-13: first Phase 0 merges
+
+- **Merged:** #1 Core kernel, event bus, services, clock, ticks, saves, debug commands, weather contracts and fakes; #2 CI (GameCI tests, Windows build, asmdef check); #3 shared docs; #5 survival stats contracts, fakes and tests.
+- **Open for review:** #4 first-person controller and test scene, #6 URP quality tiers, #7 terrain/world, #8 water, #9 wildlife, #10 items/inventory/crafting, #11 combat.
+- **Needs action:** → 0.M audio and 0.N save contracts have no PR yet; their threads stopped and need restarting.
+
 ## 2026-12-12 (evening): Phase 0 PRs open
 
 - **Open, not merged:** integrator PR #1 (Core kernel, event bus and service registry from 0.C, clock in `Core/Runtime/Time`, weather contracts from 0.F); docs PR #3. Merges wait on the product owner's OK.
