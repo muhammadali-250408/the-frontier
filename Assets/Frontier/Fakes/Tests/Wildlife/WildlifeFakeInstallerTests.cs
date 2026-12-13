@@ -99,7 +99,7 @@ namespace Frontier.Fakes.Tests
             Assert.That(leaders, Has.Count.EqualTo(1));
             Assert.That(leaders[0].HerdId, Is.EqualTo(herdId));
 
-            new FakePopulationService(bus).AddCount(new Vector2Int(0, 0), "species.elk", 5);
+            new FakePopulationService(bus).AddCount(new CellCoord(0, 0), "species.elk", 5);
             Assert.That(pops, Has.Count.EqualTo(1));
         }
 
