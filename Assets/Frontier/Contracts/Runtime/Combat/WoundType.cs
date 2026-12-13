@@ -103,7 +103,7 @@ namespace Frontier.Contracts
         /// <summary>Game hours since save start when the wound was opened.</summary>
         public double OpenedAtGameHours;
 
-        /// <summary>What opened it ("item.hawken_rifle", "species.grizzly", "hazard.wagon").</summary>
+        /// <summary>What opened it ("weapon.hawken_rifle", "species.grizzly_bear", "hazard.wagon").</summary>
         public string SourceId;
 
         public bool Has(WoundFlags flag)

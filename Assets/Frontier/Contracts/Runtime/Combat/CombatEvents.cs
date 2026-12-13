@@ -98,4 +98,17 @@ namespace Frontier.Contracts
         public string WeaponId;
         public MisfireReason Reason;
     }
+
+    /// <summary>Something was harvested. Published by the harvestable's module. Consumers: journal, skills, audio, quests.</summary>
+    public struct HarvestCompleted : IGameEvent
+    {
+        public string HarvestableId;
+        public HarvestKind Kind;
+        public string SourceDefinitionId;
+        public string HarvesterId;
+        public string ToolItemId;
+        public ItemStack[] Items;
+        public float Quality01;
+        public bool Depleted;
+    }
 }

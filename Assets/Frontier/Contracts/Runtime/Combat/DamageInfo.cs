@@ -59,7 +59,7 @@ namespace Frontier.Contracts
         /// Empty when unknown.</summary>
         public string SourceId;
 
-        /// <summary>Item or weapon definition id ("item.hawken_rifle"), or empty.</summary>
+        /// <summary><see cref="WeaponDefinition"/> id ("weapon.hawken_rifle"), or empty for no weapon.</summary>
         public string WeaponId;
 
         public WeaponClass WeaponClass;
