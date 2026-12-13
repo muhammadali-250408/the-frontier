@@ -30,7 +30,7 @@ namespace Frontier.Contracts.Tests
         public void BodyRegionClassification()
         {
             Assert.That(BodyRegions.Located.Count, Is.EqualTo(13));
-            Assert.That(BodyRegions.Located, Does.Not.Contain(BodyRegion.None));
+            Assert.That(BodyRegions.Located, Has.No.Member(BodyRegion.None));
             foreach (var r in BodyRegions.Located)
             {
                 var kinds = (BodyRegions.IsVital(r) ? 1 : 0) + (BodyRegions.IsArm(r) ? 1 : 0) + (BodyRegions.IsLeg(r) ? 1 : 0);
