@@ -14,6 +14,12 @@ Entry format:
 
 ---
 
+## 2026-12-13: Phase 0 PRs merged
+
+- **Merged, in order:** #1, #2, #3, #5, #7 terrain/world, #8 water, #9 wildlife, #10 items/inventory/crafting, #11 combat, #6 URP quality tiers, #4 first-person controller and test scene, #12 status update, #13 wildlife population keyed by `CellCoord`. Main CI green; Unity test and build jobs skip until the Unity licence secrets are added.
+- **New docs from other threads:** `docs/contracts/items.md`, `docs/rendering/quality-tiers.md`.
+- **Needs action:** → 0.M audio and 0.N save contracts still have no PR; their threads need restarting. → product owner: add Unity licence secrets for CI, open the project in 6000.3.28f1, decide the setting year (ADR-0006).
+
 ## 2026-12-13: first Phase 0 merges
 
 - **Merged:** #1 Core kernel, event bus, services, clock, ticks, saves, debug commands, weather contracts and fakes; #2 CI (GameCI tests, Windows build, asmdef check); #3 shared docs; #5 survival stats contracts, fakes and tests.

@@ -12,6 +12,7 @@ One page per provided area. Each page states the interfaces, units, events, rate
 | [biomes](biomes.md) | Biomes, foliage and harvesting | 4.1, 4.2, 4.3, 4.4 |
 | [weather](weather.md) | Time of day, sky and weather | 5.1, 5.2, 5.3 (Phase 0 contracts: integrator) |
 | [survival](survival.md) | Survival stats, temperature and conditions | 6.1, 6.2, 6.3 |
+| [items](items.md) | Items, inventory, crafting and spoilage (detailed page from 0.J) | 7.1, 7.2 |
 | [inventory](inventory.md) | Items, crafting, camps and clothing | 7.1, 7.2, 7.3, 7.4 |
 | [combat](combat.md) | Weapons, damage and harvest tools | 9.1, 9.2, 9.3 |
 | [perception](perception.md) | Noise and scent | 8.1 (shared by player, weapons, wildlife, NPCs) |
