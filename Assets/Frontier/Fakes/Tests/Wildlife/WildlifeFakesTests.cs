@@ -232,7 +232,7 @@ namespace Frontier.Fakes.Tests
         public void PopulationCountsNeverGoNegativeAndReportChanges()
         {
             var pop = new FakePopulationService();
-            var cell = new Vector2Int(3, -2);
+            var cell = new CellCoord(3, -2);
             var events = new List<PopulationChanged>();
             pop.Changed += e => events.Add(e);
 
@@ -248,10 +248,10 @@ namespace Frontier.Fakes.Tests
         public void GetCellListsNonZeroSpeciesSorted()
         {
             var pop = new FakePopulationService();
-            var cell = new Vector2Int(0, 0);
+            var cell = new CellCoord(0, 0);
             pop.AddCount(cell, "species.wolf", 4);
             pop.AddCount(cell, "species.elk", 20);
-            pop.AddCount(new Vector2Int(1, 0), "species.bear_grizzly", 1);
+            pop.AddCount(new CellCoord(1, 0), "species.bear_grizzly", 1);
             var results = new List<SpeciesCount>();
             pop.GetCell(cell, results);
             Assert.AreEqual(2, results.Count);

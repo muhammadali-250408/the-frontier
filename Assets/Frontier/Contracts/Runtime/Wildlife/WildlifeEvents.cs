@@ -44,7 +44,7 @@ namespace Frontier.Contracts
     /// <summary>A species count in a cell changed (hourly simulation, a kill, a fold-back on cell unload).</summary>
     public struct PopulationChanged : IGameEvent
     {
-        public Vector2Int Cell;
+        public CellCoord Cell;
         public string SpeciesId;
         public int OldCount;
         public int NewCount;

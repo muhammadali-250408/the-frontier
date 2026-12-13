@@ -13,8 +13,8 @@ namespace Frontier.Fakes
     /// </summary>
     public sealed class FakePopulationService : IPopulationService
     {
-        private readonly Dictionary<Vector2Int, Dictionary<string, int>> cells =
-            new Dictionary<Vector2Int, Dictionary<string, int>>();
+        private readonly Dictionary<CellCoord, Dictionary<string, int>> cells =
+            new Dictionary<CellCoord, Dictionary<string, int>>();
 
         private readonly IEventBus events;
 
@@ -25,12 +25,12 @@ namespace Frontier.Fakes
 
         public event Action<PopulationChanged> Changed;
 
-        public int GetCount(Vector2Int cell, string speciesId)
+        public int GetCount(CellCoord cell, string speciesId)
         {
             return cells.TryGetValue(cell, out var species) && species.TryGetValue(speciesId, out int n) ? n : 0;
         }
 
-        public int AddCount(Vector2Int cell, string speciesId, int delta)
+        public int AddCount(CellCoord cell, string speciesId, int delta)
         {
             if (string.IsNullOrEmpty(speciesId)) throw new ArgumentException("Species id is required.", nameof(speciesId));
             if (!cells.TryGetValue(cell, out var species))
@@ -51,7 +51,7 @@ namespace Frontier.Fakes
         }
 
         /// <summary>Results are sorted by species id so tests are deterministic.</summary>
-        public void GetCell(Vector2Int cell, List<SpeciesCount> results)
+        public void GetCell(CellCoord cell, List<SpeciesCount> results)
         {
             results.Clear();
             if (!cells.TryGetValue(cell, out var species)) return;
