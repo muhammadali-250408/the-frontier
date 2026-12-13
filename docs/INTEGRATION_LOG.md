@@ -14,6 +14,11 @@ Entry format:
 
 ---
 
+## 2026-12-13: all Phase 0 contracts on main
+
+- **Merged:** #17 status update, #18 audio contracts (0.M done), #19 `INoiseService` doc tweak. Every Phase 0 contract domain is now on main.
+- **Phase 0 gate still open:** → product owner: add Unity licence secrets so CI runs the Unity tests and build; open the project in 6000.3.28f1 and confirm `Bootstrap` runs with fakes; decide the setting year ([ADR-0006](adr/0006-setting-year.md)).
+
 ## 2026-12-13: save and combat follow-ups merged
 
 - **Merged:** #14 status update, #15 save/load contracts (0.N done; `docs/contracts/save.md` rewritten), #16 combat installer, `WeaponDefinition`, `IHarvestable`.
