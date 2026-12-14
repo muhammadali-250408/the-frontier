@@ -234,7 +234,9 @@ namespace Frontier.Game.Editor
 
             public Materials(bool urp)
             {
-                var shader = (urp ? Shader.Find("Universal Render Pipeline/Lit") : null) ?? Shader.Find("Standard");
+                // Prefer URP/Lit whenever the package is present: the project always runs on URP, and a
+                // pipeline that is still being assigned on first import must not leave Standard materials.
+                var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
                 Wood = Make(shader, "Wood", new Color(0.52f, 0.36f, 0.22f));
                 Stone = Make(shader, "Stone", new Color(0.55f, 0.55f, 0.53f));
                 Marker = Make(shader, "Marker", new Color(0.85f, 0.45f, 0.15f));
@@ -324,13 +326,14 @@ namespace Frontier.Game.Editor
         /// URP, or a missing shader) to URP/Lit, keeping its colour and its asset GUID, so the scene
         /// references stay intact. Returns how many materials it changed.
         /// </summary>
+        /// <summary>Kept for old instructions; the menu item is now Frontier &gt; Rendering &gt; Fix Pink Materials (MaterialDoctor).</summary>
         [MenuItem("Frontier/Rendering/Repair Pink Materials", priority = 20)]
         public static void RepairMaterialsFromMenu()
         {
             if (GraphicsSettings.defaultRenderPipeline == null)
                 QualityTierBuilder.Build();
-            int n = RepairMaterials();
-            Debug.Log($"[Frontier.Game] Repaired {n} material(s) in {GeneratedDir}.");
+            RepairMaterials();
+            MaterialDoctor.Run(verbose: true);
         }
 
         public static int RepairMaterials()
