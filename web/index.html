@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Frontier: Browser MVP</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+  <div id="crosshair"></div>
+  <div id="prompt"></div>
+  <div id="toasts"></div>
+</div>
+<div id="panel" class="hidden"></div>
+<div id="title" class="screen">
+  <div class="card">
+    <h1>The Frontier</h1>
+    <p class="sub">Oregon Territory, autumn 1851. A river valley in the Pacific Northwest.</p>
+    <p>The land is the antagonist. Find water, food and warmth. Make a fire before dark.</p>
+    <button id="start-btn" disabled>Begin</button>
+    <div class="keys">
+      <span><b>WASD</b> move</span><span><b>Shift</b> run</span><span><b>C</b> crouch</span><span><b>Space</b> jump/swim</span>
+      <span><b>E</b> use / gather</span><span><b>I</b> inventory &amp; crafting</span><span><b>F</b> place campfire</span><span><b>Z</b> sleep by fire</span>
+      <span><b>LMB</b> fire</span><span><b>RMB</b> aim</span><span><b>R</b> reload</span><span><b>Esc</b> free mouse</span>
+    </div>
+    <p class="loading" id="loading">Loading the valley…</p>
+  </div>
+</div>
+<div id="death" class="screen hidden">
+  <div class="card">
+    <h1>You died</h1>
+    <p id="death-cause"></p>
+    <p id="death-days"></p>
+    <button id="restart-btn">Try again</button>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
