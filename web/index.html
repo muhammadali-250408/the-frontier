@@ -39,6 +39,14 @@
     <button id="restart-btn">Try again</button>
   </div>
 </div>
+<script>
+{
+  const show = (t) => { const el = document.getElementById('loading'); if (el) el.textContent = t; };
+  addEventListener('error', (e) => show('Could not load: ' + (e.message || (e.target && e.target.src) || 'a script failed')), true);
+  addEventListener('unhandledrejection', (e) => show('Could not load: ' + (e.reason && e.reason.message || e.reason)));
+  setTimeout(() => { if (!window.game) show('Still loading. If this stays, a script could not be downloaded or WebGL is off in this browser.'); }, 12000);
+}
+</script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>
