@@ -1,0 +1,20 @@
+const { chromium } = require('playwright');
+(async () => {
+  const url = process.argv[2] || 'http://localhost:8765/?debug=1';
+  const out = process.argv[3] || '/tmp/shot.png';
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  const errs = [];
+  p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
+  p.on('pageerror', e => errs.push('pageerror: ' + e.message));
+  await p.goto(url);
+  await p.waitForFunction(() => window.game && !document.getElementById('start-btn').disabled, null, { timeout: 60000 });
+  await p.evaluate(() => game.start());
+  await p.waitForTimeout(1500);
+  await p.keyboard.down('KeyW'); await p.waitForTimeout(1500); await p.keyboard.up('KeyW');
+  await p.screenshot({ path: out });
+  const info = await p.evaluate(() => ({ pos: game.player.position.toArray().map(v => +v.toFixed(1)), fps: game.fps, clock: game.clock.label() }));
+  console.log(JSON.stringify(info));
+  console.log(errs.slice(0, 20).join('\n'));
+  await b.close();
+})();
